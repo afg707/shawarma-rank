@@ -1,6 +1,10 @@
 # 🌯 Shawarma Rank
 
-A leaderboard for rating shawarma spots with your friends. You make an account, add spots and review them. The questions are made for shawarma:
+A leaderboard for rating shawarma spots with your friends.
+
+**Play it:** https://afg707.github.io/shawarma-rank/ (or open `index.html` in any browser)
+
+Every review asks:
 
 | Question | Scale |
 |---|---|
@@ -14,36 +18,15 @@ A leaderboard for rating shawarma spots with your friends. You make an account, 
 | 🧺 Did it drip on your thobe? | yes / no |
 
 ## Features
-- **User accounts**: sign up, log in, log out. Passwords are hashed.
-- **Leaderboard**: 🥇🥈🥉 for the top 3. Each spot shows its overall score, thoum score, average price and the % of people who'd come again. You can search by name, area or city.
-- **Fair ranking**: each spot starts with 3 "neutral" reviews of 3/5, so one 5-star review can't beat a spot with 40 great reviews.
-- **Spot pages**: score bars for each question, with a funny verdict for the average.
-- **Profiles**: shows a user's reviews, total SAR spent, thobe drips and **badges** (🌯 First Bite, 🗺️ Shawarma Explorer, 👑 Shawarma Sheikh, 🧄 Garlic Royalty, 🧺 Laundry's Best Customer, 🏃 Back in Line).
-- Each person gets one review per spot. Posting again updates it.
-- Forms are protected against CSRF.
+- **Critics:** pick your name or join as someone new. Switch between people on the same phone.
+- **Leaderboard:** 🥇🥈🥉 for the top 3. Each spot shows its overall score, thoum score, average price and the % of people who'd come again. You can search by name, area or city.
+- **Fair ranking:** each spot starts with 3 "neutral" reviews of 3/5, so one 5-star review can't beat a spot with 40 great reviews.
+- **Spot pages:** score bars for each question, with a funny verdict for the average.
+- **Profiles:** shows a critic's reviews, total SAR spent, thobe drips and **badges** (🌯 First Bite, 🗺️ Shawarma Explorer, 👑 Shawarma Sheikh, 🧄 Garlic Royalty, 🧺 Laundry's Best Customer, 🏃 Back in Line, 🚫 Brutally Honest).
+- **Export / Import:** reviews are saved in your browser. Export them to a file and send it to a friend. When they import it, everyone's reviews merge.
 
-## Run it
-```bash
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-flask --app app run --debug
-```
-Then open http://127.0.0.1:5000
+## Editing
+All the questions and their funny labels are in `QUESTIONS` near the top of the script in `index.html`.
 
-The database (`instance/shawarma.db`, SQLite) is created the first time you run it.
-
-## Tests
-```bash
-pip install -r requirements-dev.txt
-pytest
-```
-
-## Customize
-All the questions and their funny labels are in `SCORED_QUESTIONS` at the top of `app.py`. You can edit them or add new ones. If you add a question, also add a column for it to the `reviews` table in `SCHEMA` and delete `instance/shawarma.db`.
-
-## Deploying
-Set a real secret key before you put it online:
-```bash
-export SECRET_KEY="some-long-random-string"
-```
+## Server version
+`flask-version/` has a Python/Flask version with real accounts (passwords) and one shared database for everyone. It needs a host that runs Python, like Render. See the code there to run it: `pip install -r requirements.txt` then `flask --app app run`.

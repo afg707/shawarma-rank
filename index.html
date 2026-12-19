@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shawarma Rank 🌯</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌯</text></svg>">
+<style>
+:root{
+  --bg:#fff8ef; --card:#fff; --ink:#2b1a0e; --muted:#8a6f5a;
+  --brand:#d9480f; --brand-2:#f59f00; --line:#f1e3d3; --good:#2f9e44;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--brand)}
+main{max-width:860px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--ink);color:#fff;flex-wrap:wrap;gap:8px}
+.top a{color:#fff;text-decoration:none}
+.logo{font-weight:800;font-size:1.3rem}.logo span{color:var(--brand-2)}
+nav{display:flex;gap:14px;align-items:center}
+.inline{display:inline}
+.btn{background:var(--brand);color:#fff!important;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:1rem}
+.btn:hover{filter:brightness(1.1)}
+.btn.small{padding:6px 12px;font-size:.9rem}
+.btn.wide{width:100%;margin-top:8px}
+button.link{background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:0;text-decoration:underline}
+.top button.link{color:#fff}
+.danger{color:#c92a2a!important;margin-top:10px}
+.flash{background:#fff3bf;border:1px solid #ffe066;padding:10px 14px;border-radius:10px;margin-bottom:12px}
+.hero{text-align:center;padding:20px 0}
+.hero h1{margin:0 0 6px;font-size:2rem}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.stats b{color:var(--brand);font-size:1.2rem}
+.search{display:flex;gap:8px;margin:16px 0}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.search input{flex:1}
+.board{list-style:none;padding:0;margin:0}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap}
+.row.top1{border:2px solid #fcc419;background:#fffbea}
+.row.top2{border:2px solid #ced4da}
+.row.top3{border:2px solid #e8a87c}
+.place{font-size:1.4rem;width:44px;text-align:center;font-weight:800}
+.name{flex:1;min-width:150px;text-decoration:none;color:var(--ink)}
+.name small{display:block;color:var(--muted)}
+.pill{background:#fff4e6;border-radius:999px;padding:3px 10px;font-size:.9rem;white-space:nowrap}
+.count{color:var(--muted);font-size:.85rem}
+.note,.muted{color:var(--muted)}.small{font-size:.85rem}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card.narrow{max-width:420px;margin:30px auto}.center{text-align:center}
+label{display:block;margin-bottom:12px;font-weight:600}
+.spot-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.spot-head h1{margin:0}
+.big-score{text-align:right}.big-score b{font-size:2.6rem;color:var(--brand);display:block;line-height:1}
+.big-score small{color:var(--muted)}
+.bars{margin-top:16px}
+.bar{display:grid;grid-template-columns:190px 1fr 40px;gap:4px 10px;align-items:center;margin-bottom:10px}
+.track{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.fill{display:block;height:100%;background:linear-gradient(90deg,var(--brand-2),var(--brand))}
+.bar .v{font-weight:700}
+.verdict{grid-column:2/4;color:var(--muted);font-size:.85rem;font-style:italic;margin-top:-6px}
+.facts{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.tag{background:#ebfbee;border-radius:8px;padding:2px 8px;margin-left:4px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:800;font-size:1.05rem;margin-bottom:8px}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+.choice{margin:0;font-weight:400}
+.choice input{position:absolute;opacity:0;width:auto}
+.choice span{display:inline-block;border:2px solid var(--line);border-radius:12px;padding:7px 12px;cursor:pointer;background:#fff;transition:.1s}
+.choice span:hover{border-color:var(--brand-2)}
+.choice input:checked+span{border-color:var(--brand);background:#fff0e6}
+.choice input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.check{font-weight:600;margin-bottom:18px}.check input{width:auto;margin-right:6px}
+.review{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.review header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mini{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem}
+.comment{margin:10px 0 0;font-style:italic}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.badge{background:linear-gradient(90deg,#fff3bf,#ffe8cc);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.9rem}
+footer{text-align:center;color:var(--muted);padding:30px 0}
+@media (max-width:560px){.bar{grid-template-columns:1fr 40px}.bar .track{grid-column:1/3;grid-row:2}.verdict{grid-column:1/3}.big-score{text-align:left}}
+
+.who{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.who button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.who button:hover{border-color:var(--brand)}
+.row-inline{display:flex;gap:8px}.row-inline input{flex:1}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.btn.ghost{background:#fff;color:var(--brand)!important;border:2px solid var(--brand)}
+.mini-btn{font-size:.85rem}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#/">🌯 Shawarma<span>Rank</span></a>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<footer>Made with thoum 🧄 · rate responsibly, wear a bib<br><small>Reviews are saved in this browser. Use Export / Import to share them with friends.</small></footer>
+
+<script>
+// ---------------------------------------------------------------------------
+// The fun part: the review questions (edit these!)
+// ---------------------------------------------------------------------------
+const QUESTIONS = [
+  {key:"thoum", emoji:"🧄", q:"How was the thoum?", labels:["Where's the garlic?","Shy little thoum","Respectable thoum","Can't talk to anyone for 3 hours","Vampires left the city"]},
+  {key:"meat", emoji:"🍗", q:"How was the meat?", labels:["Was this cardboard?","Dry like the Nafud","It did the job","Juicy, crispy edges","Straight from the saikh to heaven"]},
+  {key:"bread", emoji:"🫓", q:"Bread & wrap game?", labels:["Exploded in my hands","Soggy by bite three","Held together","Toasted and tight","Engineering masterpiece"]},
+  {key:"feeling", emoji:"💭", q:"How was the feeling?", labels:["😐 Regret","🙂 Fine I guess","😋 Happy belly","🤤 Couldn't stop smiling","😇 Spiritual experience"]},
+  {key:"value", emoji:"💸", q:"Worth the price?", labels:["Daylight robbery","A bit much","Fair","Good deal","Basically free"]},
+];
+const COME_AGAIN = {line:"🏃 I'm already back in line", yes:"✅ Yes, for sure", maybe:"🤔 Maybe if I'm nearby", no:"🚫 Never again"};
+// Every spot starts as if it had PRIOR_WEIGHT reviews of PRIOR_SCORE,
+// so one 5-star review can't beat a spot with lots of great reviews.
+const PRIOR_WEIGHT = 3, PRIOR_SCORE = 3;
+
+// ---------------------------------------------------------------------------
+// Storage
+// ---------------------------------------------------------------------------
+const KEY = "shawarma-rank-v1";
+let db = load();
+function blank(){ return {users:[], spots:[], reviews:[], current:null}; }
+function load(){ try{ return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); }catch(e){ return blank(); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const now = () => new Date().toISOString();
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => v == null || isNaN(v) ? "–" : v.toFixed(1);
+const sar = v => v == null || isNaN(v) ? "–" : Math.round(v) + " SAR";
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const overall = r => avg(QUESTIONS.map(q => r[q.key]));
+const label = (key, v) => v ? QUESTIONS.find(q=>q.key===key).labels[Math.round(v)-1] : "";
+const me = () => db.users.find(u => u.id === db.current) || null;
+const userById = id => db.users.find(u => u.id === id);
+const userByName = n => db.users.find(u => u.name.toLowerCase() === String(n).toLowerCase());
+const place = (...p) => p.filter(Boolean).map(esc).join(", ");
+let flashMsg = "";
+function flash(m){ flashMsg = m; }
+
+function spotStats(s){
+  const rs = db.reviews.filter(r => r.spotId === s.id);
+  const n = rs.length, scores = rs.map(overall);
+  const prices = rs.map(r=>r.price).filter(p => p != null);
+  const back = rs.filter(r => r.comeAgain==="line"||r.comeAgain==="yes").length;
+  return {
+    ...s, n, rs,
+    avg: avg(scores),
+    rank: n ? (PRIOR_WEIGHT*PRIOR_SCORE + scores.reduce((a,b)=>a+b,0)) / (PRIOR_WEIGHT+n) : null,
+    thoum: avg(rs.map(r=>r.thoum)),
+    price: avg(prices), minP: prices.length?Math.min(...prices):null, maxP: prices.length?Math.max(...prices):null,
+    back: n ? Math.round(100*back/n) : null,
+    drips: rs.filter(r=>r.drip).length,
+  };
+}
+function ranked(q=""){
+  q = q.toLowerCase();
+  return db.spots.filter(s => !q || [s.name,s.area,s.city].join(" ").toLowerCase().includes(q))
+    .map(spotStats)
+    .sort((a,b) => (a.rank==null)-(b.rank==null) || (b.rank||0)-(a.rank||0) || b.n-a.n || a.name.localeCompare(b.name));
+}
+
+// ---------------------------------------------------------------------------
+// Router
+// ---------------------------------------------------------------------------
+const app = document.getElementById("app");
+function go(h){ location.hash = h; }
+window.addEventListener("hashchange", render);
+function render(){
+  const [_, page, arg] = decodeURIComponent(location.hash.slice(1) || "/").split("/");
+  renderNav();
+  let html;
+  if (page === "spot") html = viewSpot(arg);
+  else if (page === "user") html = viewUser(arg);
+  else if (page === "add") html = me() ? viewAdd() : viewWho("add");
+  else if (page === "who") html = viewWho(arg);
+  else html = viewBoard();
+  app.innerHTML = (flashMsg ? `<div class="flash">${esc(flashMsg)}</div>` : "") + html;
+  flashMsg = "";
+  window.scrollTo(0,0);
+}
+function renderNav(){
+  const u = me();
+  document.getElementById("nav").innerHTML = u
+    ? `<a class="btn small" href="#/add">+ Add spot</a>
+       <a href="#/user/${encodeURIComponent(u.name)}">@${esc(u.name)}</a>
+       <button class="link" onclick="logout()">Switch</button>`
+    : `<a class="btn small" href="#/who">Who's eating?</a>`;
+}
+
+// ---------------------------------------------------------------------------
+// Views
+// ---------------------------------------------------------------------------
+function viewBoard(){
+  const q = sessionStorage.getItem("q") || "";
+  const spots = ranked(q);
+  const medal = i => ["🥇","🥈","🥉"][i] || "#"+(i+1);
+  return `
+  <section class="hero">
+    <h1>The Official Shawarma Leaderboard</h1>
+    <p>Rated on thoum, meat, bread, feelings, and whether it was worth the riyals.</p>
+    <div class="stats">
+      <div><b>${db.spots.length}</b> spots</div><div><b>${db.reviews.length}</b> reviews</div>
+      <div><b>${db.users.length}</b> critics</div><div><b>${db.reviews.filter(r=>r.drip).length}</b> thobes stained</div>
+    </div>
+  </section>
+  <form class="search" onsubmit="event.preventDefault();sessionStorage.setItem('q',this.q.value.trim());render()">
+    <input name="q" value="${esc(q)}" placeholder="Search by name, area or city…"><button class="btn">Search</button>
+  </form>
+  ${!spots.length ? `<p class="empty">No spots yet. <a href="#/add">Add the first one!</a></p>` : `
+  <ol class="board">${spots.map((s,i)=>`
+    <li class="row ${s.n && i<3 ? "top"+(i+1) : ""}">
+      <span class="place">${s.n ? medal(i) : "🆕"}</span>
+      <a class="name" href="#/spot/${s.id}"><b>${esc(s.name)}</b><small>${place(s.area,s.city)}</small></a>
+      <span class="pill" title="Overall">⭐ ${fmt(s.avg)}</span>
+      <span class="pill" title="Thoum">🧄 ${fmt(s.thoum)}</span>
+      <span class="pill" title="Average price">💸 ${sar(s.price)}</span>
+      <span class="pill" title="Would come again">🔁 ${s.back==null?"–":s.back+"%"}</span>
+      <span class="count">${s.n} review${s.n===1?"":"s"}</span>
+    </li>`).join("")}</ol>
+  <p class="note">Ranking uses a weighted score, so a spot with one 5-star review doesn't beat a spot with 30 great ones.</p>`}
+  <div class="tools">
+    <button class="btn ghost mini-btn" onclick="exportData()">⬇️ Export reviews</button>
+    <label class="btn ghost mini-btn" style="margin:0">⬆️ Import reviews<input type="file" accept=".json" hidden onchange="importData(this.files[0])"></label>
+  </div>`;
+}
+
+function viewWho(next){
+  const after = next === "add" ? "#/add" : "#/";
+  return `<div class="card narrow">
+    <h1>Who's eating? 🌯</h1>
+    ${db.users.length ? `<p class="muted">Pick your name:</p>
+      <div class="who">${db.users.map(u=>`<button onclick="login('${u.id}','${after}')">@${esc(u.name)}</button>`).join("")}</div>
+      <p class="muted">…or join as someone new:</p>` : `<p class="muted">Make a critic name to start rating.</p>`}
+    <form class="row-inline" onsubmit="event.preventDefault();signup(this.name.value,'${after}')">
+      <input name="name" placeholder="Your name (3–20 letters)" maxlength="20" required>
+      <button class="btn">Join</button>
+    </form>
+  </div>`;
+}
+
+function viewAdd(){
+  return `<div class="card narrow">
+    <h1>Add a shawarma spot</h1>
+    <form onsubmit="event.preventDefault();addSpot(this)">
+      <label>Name <input name="name" required maxlength="80" placeholder="e.g. Abu Ali Shawarma"></label>
+      <label>Area / neighborhood <input name="area" maxlength="60" placeholder="e.g. Al Olaya"></label>
+      <label>City <input name="city" maxlength="60" placeholder="e.g. Riyadh"></label>
+      <button class="btn wide">Add spot</button>
+    </form>
+  </div>`;
+}
+
+function reviewCard(r, showSpot){
+  const u = userById(r.userId), s = db.spots.find(x=>x.id===r.spotId);
+  const head = showSpot
+    ? `<a href="#/spot/${s.id}"><b>${esc(s.name)}</b></a> <small class="muted">${place(s.area,s.city)}</small>`
+    : `<a href="#/user/${encodeURIComponent(u?.name||"")}"><b>@${esc(u?.name||"unknown")}</b></a>`;
+  return `<article class="review">
+    <header>${head}<span class="pill">⭐ ${fmt(overall(r))}</span><span class="muted small">${r.updated.slice(0,10)}</span></header>
+    <ul class="mini">
+      ${QUESTIONS.map(q=>`<li>${q.emoji} <b>${r[q.key]}</b> <span class="muted">${esc(q.labels[r[q.key]-1])}</span></li>`).join("")}
+      <li>💰 <b>${sar(r.price)}</b></li><li>${COME_AGAIN[r.comeAgain]}</li>
+      ${r.drip ? "<li>🧺 Dripped on the thobe</li>" : ""}
+    </ul>
+    ${r.comment ? `<p class="comment">“${esc(r.comment)}”</p>` : ""}
+  </article>`;
+}
+
+function viewSpot(id){
+  const raw = db.spots.find(s=>s.id===id);
+  if (!raw) return `<div class="card narrow center"><h1>404 🌯💥</h1><p>This spot fell out of the wrap.</p><a class="btn" href="#/">Back</a></div>`;
+  const s = spotStats(raw), u = me();
+  const pos = ranked().filter(x=>x.n).findIndex(x=>x.id===id);
+  const mine = u && s.rs.find(r=>r.userId===u.id);
+  const adder = userById(s.addedBy);
+  const counts = {}; s.rs.forEach(r => counts[r.comeAgain]=(counts[r.comeAgain]||0)+1);
+  return `
+  <section class="card">
+    <div class="spot-head">
+      <div><h1>${esc(s.name)}</h1>
+        <p class="muted">${place(s.area,s.city)}${adder?` · added by <a href="#/user/${encodeURIComponent(adder.name)}">@${esc(adder.name)}</a>`:""}</p></div>
+      <div class="big-score">${s.n
+        ? `<b>${fmt(s.avg)}</b><small>${pos>=0?`#${pos+1} on the board · `:""}${s.n} review${s.n===1?"":"s"}</small>`
+        : `<b>–</b><small>No reviews yet</small>`}</div>
+    </div>
+    ${s.n ? `<div class="bars">${QUESTIONS.map(q=>{ const v = avg(s.rs.map(r=>r[q.key])); return `
+      <div class="bar"><span class="q">${q.emoji} ${q.q}</span>
+        <span class="track"><span class="fill" style="width:${Math.round(v/5*100)}%"></span></span>
+        <span class="v">${fmt(v)}</span><span class="verdict">“${esc(label(q.key,v))}”</span></div>`}).join("")}</div>
+      <div class="facts">
+        <div>💸 Avg price <b>${sar(s.price)}</b>${s.minP!=null&&s.minP!==s.maxP?` <small>(${Math.round(s.minP)}–${Math.round(s.maxP)})</small>`:""}</div>
+        <div>🔁 Coming again: ${Object.keys(COME_AGAIN).filter(k=>counts[k]).map(k=>`<span class="tag">${COME_AGAIN[k].split(" ")[0]} ${counts[k]}</span>`).join("")}</div>
+        <div>🧺 Thobe drips <b>${s.drips}</b></div>
+      </div>` : ""}
+  </section>
+  <section class="card" id="review">
+  ${u ? `
+    <h2>${mine?"Update your review":"How was it?"}</h2>
+    <form class="review-form" onsubmit="event.preventDefault();saveReview('${s.id}',this)">
+      ${QUESTIONS.map(q=>`<fieldset><legend>${q.emoji} ${q.q}</legend><div class="choices">
+        ${q.labels.map((l,i)=>`<label class="choice"><input type="radio" name="${q.key}" value="${i+1}" required ${mine&&mine[q.key]===i+1?"checked":""}><span><b>${i+1}</b> ${esc(l)}</span></label>`).join("")}
+      </div></fieldset>`).join("")}
+      <fieldset><legend>💰 How much did you pay? (SAR)</legend>
+        <input type="number" name="price" min="0" max="10000" step="0.5" placeholder="e.g. 12" value="${mine&&mine.price!=null?mine.price:""}"></fieldset>
+      <fieldset><legend>🔁 Will you come again?</legend><div class="choices">
+        ${Object.entries(COME_AGAIN).map(([k,l])=>`<label class="choice"><input type="radio" name="comeAgain" value="${k}" required ${mine&&mine.comeAgain===k?"checked":""}><span>${l}</span></label>`).join("")}
+      </div></fieldset>
+      <label class="check"><input type="checkbox" name="drip" ${mine&&mine.drip?"checked":""}> 🧺 It dripped on my thobe / shirt</label>
+      <fieldset><legend>📝 Anything else? (optional)</legend>
+        <textarea name="comment" maxlength="500" rows="3" placeholder="Extra pickles? Fries inside? Tell the people.">${esc(mine?.comment||"")}</textarea></fieldset>
+      <button class="btn wide">${mine?"Update review":"Post review"} 🌯</button>
+    </form>
+    ${mine?`<button class="link danger" onclick="deleteReview('${s.id}')">Delete my review</button>`:""}`
+  : `<h2>Ate here?</h2><p><a class="btn" href="#/who">Pick your name to rate it</a></p>`}
+  </section>
+  <section><h2>What people said</h2>
+    ${s.rs.length ? [...s.rs].sort((a,b)=>b.updated.localeCompare(a.updated)).map(r=>reviewCard(r,false)).join("") : `<p class="empty">No reviews yet. Be the first brave stomach.</p>`}
+  </section>`;
+}
+
+function viewUser(name){
+  const u = userByName(name);
+  if (!u) return `<div class="card narrow center"><h1>404 🌯💥</h1><p>No critic with that name.</p><a class="btn" href="#/">Back</a></div>`;
+  const rs = db.reviews.filter(r=>r.userId===u.id).sort((a,b)=>overall(b)-overall(a));
+  const n = rs.length, avgThoum = avg(rs.map(r=>r.thoum));
+  const spent = rs.reduce((a,r)=>a+(r.price||0),0), drips = rs.filter(r=>r.drip).length;
+  const badges = [];
+  if (n>=1) badges.push("🌯 First Bite");
+  if (n>=5) badges.push("🗺️ Shawarma Explorer");
+  if (n>=15) badges.push("👑 Shawarma Sheikh");
+  if (drips>=3) badges.push("🧺 Laundry's Best Customer");
+  if (n && avgThoum>=4.5) badges.push("🧄 Garlic Royalty");
+  if (rs.some(r=>r.comeAgain==="line")) badges.push("🏃 Back in Line");
+  if (rs.some(r=>r.comeAgain==="no")) badges.push("🚫 Brutally Honest");
+  const fav = n ? db.spots.find(s=>s.id===rs[0].spotId) : null;
+  return `
+  <section class="card">
+    <h1>@${esc(u.name)}</h1>
+    <p class="muted">Shawarma critic since ${u.created.slice(0,10)}</p>
+    ${badges.length?`<div class="badges">${badges.map(b=>`<span class="badge">${b}</span>`).join("")}</div>`:""}
+    <div class="stats">
+      <div><b>${n}</b> reviews</div><div><b>${fmt(avgThoum)}</b> avg thoum</div>
+      <div><b>${Math.round(spent)}</b> SAR spent</div><div><b>${drips}</b> thobe drips</div>
+    </div>
+    ${fav?`<p>👑 Favorite spot: <b>${esc(fav.name)}</b></p>`:""}
+  </section>
+  <section><h2>Their rankings</h2>
+    ${n ? rs.map(r=>reviewCard(r,true)).join("") : `<p class="empty">Hasn't rated anything yet. Suspicious.</p>`}
+  </section>`;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+function signup(name, after){
+  name = name.trim();
+  if (!/^[\p{L}\p{N}_ ]{3,20}$/u.test(name)) { flash("Name: 3–20 letters or numbers."); return render(); }
+  if (userByName(name)) { flash("That name is taken. Pick it from the list instead."); return render(); }
+  const u = {id:uid(), name, created:now()};
+  db.users.push(u); db.current = u.id; save();
+  flash(`Welcome to the council of shawarma, ${name}! 🌯`); go(after);
+}
+function login(id, after){ db.current = id; save(); flash(`Ahlan ${me().name}! 🌯`); location.hash === after ? render() : go(after); }
+function logout(){ db.current = null; save(); go("#/who"); }
+function addSpot(f){
+  const name = f.name.value.trim().slice(0,80), area = f.area.value.trim().slice(0,60), city = f.city.value.trim().slice(0,60);
+  const key = s => [s.name,s.area,s.city].join("|").toLowerCase();
+  if (db.spots.some(s => key(s) === key({name,area,city}))) { flash("That spot is already on the list."); return render(); }
+  const s = {id:uid(), name, area, city, addedBy:db.current, created:now()};
+  db.spots.push(s); save();
+  flash("Spot added. Now tell us how it was 👇"); go("#/spot/"+s.id);
+}
+function saveReview(spotId, f){
+  const u = me(); if (!u) return go("#/who");
+  const price = f.price.value.trim() === "" ? null : Math.max(0, Math.min(10000, parseFloat(f.price.value)));
+  const r = {spotId, userId:u.id, price: isNaN(price)?null:price, comeAgain:f.comeAgain.value,
+             drip:f.drip.checked, comment:f.comment.value.trim().slice(0,500), updated:now()};
+  QUESTIONS.forEach(q => r[q.key] = +f[q.key].value);
+  const i = db.reviews.findIndex(x=>x.spotId===spotId && x.userId===u.id);
+  if (i>=0) db.reviews[i] = {...db.reviews[i], ...r}; else db.reviews.push({id:uid(), ...r});
+  save(); flash("Review saved. The shawarma council thanks you. 🌯"); render();
+}
+function deleteReview(spotId){
+  if (!confirm("Delete your review?")) return;
+  db.reviews = db.reviews.filter(r => !(r.spotId===spotId && r.userId===db.current));
+  save(); flash("Review deleted."); render();
+}
+function exportData(){
+  const {current, ...data} = db;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
+  a.download = "shawarma-rank-reviews.json"; a.click();
+}
+function importData(file){
+  if (!file) return;
+  file.text().then(t => {
+    const d = JSON.parse(t);
+    let added = 0;
+    const mergeBy = (list, items, key) => (items||[]).forEach(x => { if (!list.some(y=>key(y)===key(x))) { list.push(x); added++; } });
+    // match users by name, spots by name+area+city so friends' files merge cleanly
+    const userMap = {}, spotMap = {};
+    (d.users||[]).forEach(u => { const ex = userByName(u.name); userMap[u.id] = ex ? ex.id : u.id; if (!ex) { db.users.push(u); added++; } });
+    const skey = s => [s.name,s.area,s.city].join("|").toLowerCase();
+    (d.spots||[]).forEach(s => { const ex = db.spots.find(x=>skey(x)===skey(s)); spotMap[s.id] = ex ? ex.id : s.id;
+      if (!ex) { db.spots.push({...s, addedBy:userMap[s.addedBy]||s.addedBy}); added++; } });
+    (d.reviews||[]).forEach(r => {
+      const nr = {...r, userId:userMap[r.userId]||r.userId, spotId:spotMap[r.spotId]||r.spotId};
+      const i = db.reviews.findIndex(x=>x.userId===nr.userId && x.spotId===nr.spotId);
+      if (i<0) { db.reviews.push(nr); added++; } else if (nr.updated > db.reviews[i].updated) { db.reviews[i] = nr; added++; }
+    });
+    save(); flash(`Imported! ${added} new thing${added===1?"":"s"} added.`); render();
+  }).catch(() => { flash("That file didn't look like Shawarma Rank reviews."); render(); });
+}
+
+render();
+</script>
+</body>
+</html>
