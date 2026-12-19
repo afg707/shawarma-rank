@@ -1,171 +1,353 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shawarma Rank 🌯</title>
+<title>شاورما رانك</title>
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌯</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // apply saved language/theme before the page paints
+  try {
+    const l = localStorage.getItem("sr-lang") || "ar", t = localStorage.getItem("sr-theme") || "dark";
+    document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
 <style>
 :root{
-  --bg:#fff8ef; --card:#fff; --ink:#2b1a0e; --muted:#8a6f5a;
-  --brand:#d9480f; --brand-2:#f59f00; --line:#f1e3d3; --good:#2f9e44;
+  --bg:#0f0f10; --surface:#18181b; --surface-2:#202024; --line:#2a2a30;
+  --ink:#ececee; --muted:#9a9aa3; --accent:#f59f00; --accent-ink:#1a1200;
+  --accent-soft:rgba(245,159,0,.12); --good:#51cf66; --bad:#ff6b6b;
+  --gold:#f5c542; --silver:#c0c4cc; --bronze:#d08a52;
+  --radius:12px;
+}
+[data-theme="light"]{
+  --bg:#f7f6f3; --surface:#ffffff; --surface-2:#f1efea; --line:#e4e1da;
+  --ink:#1c1b19; --muted:#6f6b63; --accent:#d9480f; --accent-ink:#fff;
+  --accent-soft:rgba(217,72,15,.08);
+  --gold:#c99700; --silver:#8a9099; --bronze:#b0683a;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-a{color:var(--brand)}
-main{max-width:860px;margin:0 auto;padding:16px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--ink);color:#fff;flex-wrap:wrap;gap:8px}
-.top a{color:#fff;text-decoration:none}
-.logo{font-weight:800;font-size:1.3rem}.logo span{color:var(--brand-2)}
-nav{display:flex;gap:14px;align-items:center}
-.inline{display:inline}
-.btn{background:var(--brand);color:#fff!important;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:1rem}
-.btn:hover{filter:brightness(1.1)}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.6;
+  font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+main{max-width:820px;margin:0 auto;padding:20px 16px 40px}
+h1,h2{line-height:1.3;margin:0 0 8px}
+h1{font-size:1.6rem;font-weight:700}
+h2{font-size:1.15rem;font-weight:600}
+button,input,textarea,select{font:inherit;color:inherit}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 20px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:700;font-size:1.15rem;color:var(--ink)}
+.logo span{color:var(--accent)}
+.logo:hover{text-decoration:none}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav a,nav button.link{padding:6px 10px;border-radius:8px;color:var(--ink)}
+nav a:hover,nav button.link:hover{background:var(--surface-2);text-decoration:none}
+.icon-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--muted);font-size:.85rem;min-width:38px}
+.icon-btn:hover{color:var(--ink);border-color:var(--muted)}
+
+/* buttons */
+.btn{background:var(--accent);color:var(--accent-ink)!important;border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;display:inline-block}
+.btn:hover{filter:brightness(1.08);text-decoration:none}
+.btn:disabled{opacity:.6;cursor:wait}
 .btn.small{padding:6px 12px;font-size:.9rem}
-.btn.wide{width:100%;margin-top:8px}
-button.link{background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:0;text-decoration:underline}
-.top button.link{color:#fff}
-.danger{color:#c92a2a!important;margin-top:10px}
-.flash{background:#fff3bf;border:1px solid #ffe066;padding:10px 14px;border-radius:10px;margin-bottom:12px}
-.hero{text-align:center;padding:20px 0}
-.hero h1{margin:0 0 6px;font-size:2rem}
-.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
-.stats b{color:var(--brand);font-size:1.2rem}
-.search{display:flex;gap:8px;margin:16px 0}
-input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.btn.wide{width:100%;margin-top:6px}
+.btn.quiet{background:var(--surface-2);color:var(--ink)!important;border:1px solid var(--line)}
+button.link{background:none;border:0;cursor:pointer;padding:0;color:var(--muted)}
+button.link:hover{color:var(--ink)}
+.danger{color:var(--bad)!important;margin-top:12px}
+
+.flash{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding:10px 14px;border-radius:var(--radius);margin-bottom:16px}
+.flash.err{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.4)}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.empty{text-align:center;color:var(--muted);padding:28px 0}
+.loading{text-align:center;color:var(--muted);padding:60px 0}
+
+/* home */
+.hero{padding:16px 0 8px}
+.hero p{color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+.stats b{display:block;font-size:1.3rem;font-weight:700}
+.stats span{color:var(--muted);font-size:.85rem}
+.search{display:flex;gap:8px;margin:0 0 14px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
 .search input{flex:1}
-.board{list-style:none;padding:0;margin:0}
-.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap}
-.row.top1{border:2px solid #fcc419;background:#fffbea}
-.row.top2{border:2px solid #ced4da}
-.row.top3{border:2px solid #e8a87c}
-.place{font-size:1.4rem;width:44px;text-align:center;font-weight:800}
-.name{flex:1;min-width:150px;text-decoration:none;color:var(--ink)}
-.name small{display:block;color:var(--muted)}
-.pill{background:#fff4e6;border-radius:999px;padding:3px 10px;font-size:.9rem;white-space:nowrap}
-.count{color:var(--muted);font-size:.85rem}
-.note,.muted{color:var(--muted)}.small{font-size:.85rem}
-.empty{text-align:center;color:var(--muted);padding:24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
-.card.narrow{max-width:420px;margin:30px auto}.center{text-align:center}
-label{display:block;margin-bottom:12px;font-weight:600}
-.spot-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.spot-head h1{margin:0}
-.big-score{text-align:right}.big-score b{font-size:2.6rem;color:var(--brand);display:block;line-height:1}
+
+.board{list-style:none;padding:0;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--surface-2)}
+.pos{font-weight:700;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.pos.p1{color:var(--gold)}.pos.p2{color:var(--silver)}.pos.p3{color:var(--bronze)}
+.name{color:var(--ink);min-width:0}
+.name b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name small{color:var(--muted)}
+.name:hover{text-decoration:none}.name:hover b{color:var(--accent)}
+.meta{display:flex;gap:16px;align-items:center;text-align:center}
+.meta div{min-width:52px}
+.meta b{display:block;font-variant-numeric:tabular-nums}
+.meta span{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.meta .score b{font-size:1.25rem;color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem;margin-top:10px}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card.narrow{max-width:420px;margin:32px auto}
+.center{text-align:center}
+label{display:block;margin-bottom:14px;font-weight:500}
+label input{margin-top:6px}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;margin-bottom:18px}
+.tabs button{flex:1;padding:8px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--muted);font-weight:600}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+
+/* spot */
+.spot-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.big-score{text-align:end}
+.big-score b{font-size:2.6rem;color:var(--accent);display:block;line-height:1;font-variant-numeric:tabular-nums}
 .big-score small{color:var(--muted)}
-.bars{margin-top:16px}
-.bar{display:grid;grid-template-columns:190px 1fr 40px;gap:4px 10px;align-items:center;margin-bottom:10px}
-.track{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
-.fill{display:block;height:100%;background:linear-gradient(90deg,var(--brand-2),var(--brand))}
-.bar .v{font-weight:700}
-.verdict{grid-column:2/4;color:var(--muted);font-size:.85rem;font-style:italic;margin-top:-6px}
-.facts{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
-.tag{background:#ebfbee;border-radius:8px;padding:2px 8px;margin-left:4px}
-fieldset{border:0;padding:0;margin:0 0 18px}
-legend{font-weight:800;font-size:1.05rem;margin-bottom:8px}
+.bars{margin-top:20px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:150px 1fr 36px;gap:2px 12px;align-items:center}
+.bar .q{font-weight:500}
+.track{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.fill{display:block;height:100%;background:var(--accent);border-radius:999px}
+.bar .v{font-weight:600;font-variant-numeric:tabular-nums;text-align:end}
+.verdict{grid-column:2/4;color:var(--muted);font-size:.85rem}
+.facts{display:flex;gap:10px 24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:18px;color:var(--muted)}
+.facts b{color:var(--ink)}
+.tag{background:var(--surface-2);border-radius:6px;padding:1px 8px;margin-inline-start:4px;color:var(--ink);font-size:.9rem}
+
+/* review form */
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:600;margin-bottom:8px}
 .choices{display:flex;flex-wrap:wrap;gap:6px}
 .choice{margin:0;font-weight:400}
 .choice input{position:absolute;opacity:0;width:auto}
-.choice span{display:inline-block;border:2px solid var(--line);border-radius:12px;padding:7px 12px;cursor:pointer;background:#fff;transition:.1s}
-.choice span:hover{border-color:var(--brand-2)}
-.choice input:checked+span{border-color:var(--brand);background:#fff0e6}
-.choice input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
-.check{font-weight:600;margin-bottom:18px}.check input{width:auto;margin-right:6px}
-.review{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-.review header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mini{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem}
-.comment{margin:10px 0 0;font-style:italic}
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.badge{background:linear-gradient(90deg,#fff3bf,#ffe8cc);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.9rem}
-footer{text-align:center;color:var(--muted);padding:30px 0}
-@media (max-width:560px){.bar{grid-template-columns:1fr 40px}.bar .track{grid-column:1/3;grid-row:2}.verdict{grid-column:1/3}.big-score{text-align:left}}
+.choice span{display:inline-block;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:6px 14px;cursor:pointer;transition:border-color .1s,background .1s}
+.choice span b{color:var(--muted);margin-inline-end:4px;font-weight:600}
+.choice span:hover{border-color:var(--muted)}
+.choice input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
+.choice input:checked+span b{color:var(--accent)}
+.choice input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.check{font-weight:500;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.check input{width:auto;margin:0;accent-color:var(--accent)}
+.price input{max-width:200px}
 
-.who{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.who button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
-.who button:hover{border-color:var(--brand)}
-.row-inline{display:flex;gap:8px}.row-inline input{flex:1}
-.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.btn.ghost{background:#fff;color:var(--brand)!important;border:2px solid var(--brand)}
-.mini-btn{font-size:.85rem}
-.react{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.react button{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:.9rem;cursor:pointer}
-.react button.on{border-color:var(--brand);background:#fff0e6}
-.react button:disabled{cursor:default;opacity:.8}
-.thread{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
-.cmt{font-size:.92rem;margin:4px 0}.cmt .x{color:var(--muted);font-size:.8rem;margin-left:6px}
-.cmt-form{display:flex;gap:6px;margin-top:6px}.cmt-form input{padding:6px 10px}
-.cmt-form button{padding:6px 12px;font-size:.9rem}
-.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:8px;border-radius:10px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer}
-.tabs button.on{border-color:var(--brand);color:var(--brand)}
-.loading{text-align:center;color:var(--muted);padding:40px}
+/* reviews */
+.review{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:10px}
+.review header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.review header .sc{margin-inline-start:auto;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.mini{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 16px;font-size:.9rem}
+.mini b{font-variant-numeric:tabular-nums}
+.comment{margin:12px 0 0;padding-inline-start:12px;border-inline-start:2px solid var(--line)}
+.react{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.react button{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer;font-size:.9rem}
+.react button.on{border-color:var(--accent);background:var(--accent-soft)}
+.react button:disabled{cursor:default}
+.react button span{color:var(--muted);font-size:.8rem;margin-inline-start:4px;font-variant-numeric:tabular-nums}
+.thread{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.cmt{font-size:.92rem;margin:6px 0}
+.cmt .x{color:var(--muted);font-size:.8rem;margin-inline-start:6px}
+.cmt-form{display:flex;gap:6px;margin-top:8px}
+.cmt-form input{padding:7px 12px}
+.cmt-form button{padding:7px 14px;font-size:.9rem;white-space:nowrap}
+
+/* profile */
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.badge{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:3px 12px;font-size:.85rem}
+
+footer{text-align:center;color:var(--muted);padding:30px 0;font-size:.85rem}
+
+@media (max-width:600px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .row{grid-template-columns:32px 1fr;padding:12px}
+  .meta{grid-column:2;gap:12px}
+  .meta div{min-width:0;text-align:start}
+  .bar{grid-template-columns:1fr 36px}.bar .track{grid-column:1/3;grid-row:2}.verdict{grid-column:1/3}
+  .big-score{text-align:start}
+}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#/">🌯 Shawarma<span>Rank</span></a>
+  <a class="logo" href="#/" id="logo"></a>
   <nav id="nav"></nav>
 </header>
 <main id="app"></main>
-<footer>Made with thoum 🧄 · rate responsibly, wear a bib</footer>
+<footer id="foot"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
-// The publishable (anon) key is meant to be public: the database's
-// row-level security rules (supabase/schema.sql) decide who can change what.
+// The publishable key is meant to be public: the row-level security rules in
+// supabase/schema.sql decide who can change what.
 const SUPABASE_URL = "https://xjarqrptshksmiajqyop.supabase.co";
 const SUPABASE_KEY = "sb_publishable_69h6xTO9PWwf4hKOPii_sg_GXH2sdfR";
 const EMAIL_DOMAIN = "users.shawarma-rank.app"; // usernames become fake emails for login
-
-// The fun part: the review questions (edit the labels freely)
-const QUESTIONS = [
-  {key:"thoum", emoji:"🧄", q:"How was the thoum?", labels:["Where's the garlic?","Shy little thoum","Respectable thoum","Can't talk to anyone for 3 hours","Vampires left the city"]},
-  {key:"meat", emoji:"🍗", q:"How was the meat?", labels:["Was this cardboard?","Dry like the Nafud","It did the job","Juicy, crispy edges","Straight from the saikh to heaven"]},
-  {key:"bread", emoji:"🫓", q:"Bread & wrap game?", labels:["Exploded in my hands","Soggy by bite three","Held together","Toasted and tight","Engineering masterpiece"]},
-  {key:"feeling", emoji:"💭", q:"How was the feeling?", labels:["😐 Regret","🙂 Fine I guess","😋 Happy belly","🤤 Couldn't stop smiling","😇 Spiritual experience"]},
-  {key:"value", emoji:"💸", q:"Worth the price?", labels:["Daylight robbery","A bit much","Fair","Good deal","Basically free"]},
-];
-const COME_AGAIN = {line:"🏃 I'm already back in line", yes:"✅ Yes, for sure", maybe:"🤔 Maybe if I'm nearby", no:"🚫 Never again"};
+const PRIOR_WEIGHT = 3, PRIOR_SCORE = 3;       // new spots start at a neutral 3/5
 const REACTIONS = ["🔥","🧄","😂","🤢","💯"];
-const PRIOR_WEIGHT = 3, PRIOR_SCORE = 3; // new spots start at a neutral 3/5
 
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let db = {profiles:[], spots:[], reviews:[], comments:[], reactions:[]};
-let session = null, loaded = false;
+// ---------------------------------------------------------------------------
+// Review questions (Arabic + English)
+// ---------------------------------------------------------------------------
+const QUESTIONS = [
+  {key:"thoum",
+   ar:{q:"الثوم", labels:["ما له طعم","خفيف وناقص","مقبول","كثيف ونظيف","أفضل ثوم جربته"]},
+   en:{q:"Thoum", labels:["Flavorless","Thin, not enough","Decent","Thick and clean","Best thoum I've had"]}},
+  {key:"meat",
+   ar:{q:"اللحم", labels:["ناشف وبارد","ناشف","مقبول","طري ومحمّر","تتبيلة وتحمير ممتازة"]},
+   en:{q:"Meat", labels:["Dry and cold","Dry","Decent","Juicy, nicely charred","Perfect seasoning and char"]}},
+  {key:"bread",
+   ar:{q:"الخبز واللف", labels:["تفكك","تشرّب وانفتح","ماسك","محمّص وماسك","لف مثالي"]},
+   en:{q:"Bread & wrap", labels:["Fell apart","Soggy, came open","Held together","Toasted and tight","Perfect wrap"]}},
+  {key:"feeling",
+   ar:{q:"شعورك بعدها", labels:["ندمت","عادي","مبسوط","مبسوط جداً","للحين أفكر فيها"]},
+   en:{q:"How you felt after", labels:["Regretted it","Meh","Satisfied","Really happy","Still thinking about it"]}},
+  {key:"value",
+   ar:{q:"يستاهل سعره؟", labels:["غالي بزيادة","غالي شوي","سعره مناسب","سعره ممتاز","رخيص على جودته"]},
+   en:{q:"Worth the price?", labels:["Overpriced","A bit pricey","Fair","Good deal","Cheap for the quality"]}},
+];
+const COME_AGAIN = {
+  line:{ar:"راجع له قريب", en:"Going back soon"},
+  yes:{ar:"إيه", en:"Yes"},
+  maybe:{ar:"يمكن", en:"Maybe"},
+  no:{ar:"لا", en:"No"},
+};
+
+// ---------------------------------------------------------------------------
+// Interface text
+// ---------------------------------------------------------------------------
+const T = {
+ar:{
+  logo:'شاورما <span>رانك</span>', title:"شاورما رانك",
+  addSpot:"أضف محل", login:"دخول", signup:"حساب جديد", logout:"خروج",
+  switchLang:"EN", themeDark:"☾", themeLight:"☀", themeTitle:"تبديل الوضع",
+  loading:"جاري التحميل…",
+  boardTitle:"ترتيب محلات الشاورما", boardSub:"تقييمات من ناس تعرفهم: الثوم، اللحم، الخبز، والسعر.",
+  stSpots:"محل", stReviews:"تقييم", stUsers:"مقيّم", stPrice:"متوسط السعر",
+  search:"ابحث بالاسم أو الحي أو المدينة", searchBtn:"بحث",
+  noSpots:"ما فيه محلات للحين.", addFirst:"أضف أول محل",
+  colScore:"التقييم", colThoum:"الثوم", colPrice:"السعر", colBack:"بيرجعون", colCount:"تقييمات",
+  rankNote:"الترتيب يحسب عدد التقييمات، فمحل عنده تقييم واحد ممتاز ما يتصدر على محل عنده ٣٠ تقييم قوي.",
+  latest:"آخر النشاط", rated:"قيّم", commentedOn:"علّق على تقييم",
+  welcomeBack:"أهلاً من جديد", createAcc:"أنشئ حسابك",
+  username:"اسم المستخدم", usernameHint:"٣–٢٠ حرف إنجليزي أو أرقام أو _", password:"كلمة المرور",
+  loginBtn:"دخول", signupBtn:"إنشاء الحساب",
+  addTitle:"إضافة محل", fName:"اسم المحل", fArea:"الحي", fCity:"المدينة",
+  phName:"مثال: شاورما أبو علي", phArea:"مثال: العليا", phCity:"مثال: الرياض", addBtn:"إضافة",
+  addedBy:"أضافه", onBoard:n=>`المركز ${n}`, nReviews:n=>`${n} ${n===1?"تقييم":"تقييمات"}`, noReviewsYet:"لا توجد تقييمات بعد",
+  avgPrice:"متوسط السعر", comingBack:"بيرجعون له", drips:"سالت على الملابس",
+  yourReview:"عدّل تقييمك", rateIt:"قيّم المحل", price:"كم دفعت؟ (ر.س)", phPrice:"مثال: 12",
+  comeAgain:"بترجع له؟", drip:"سالت على ملابسي", notes:"ملاحظات (اختياري)",
+  phNotes:"مخللات؟ بطاطس داخل؟ أي شي يفيد غيرك.", post:"نشر التقييم", update:"تحديث التقييم",
+  deleteMine:"حذف تقييمي", ateHere:"أكلت من هنا؟", loginToRate:"سجّل دخولك عشان تقيّم",
+  reviewsTitle:"التقييمات", noReviews:"ما فيه تقييمات للحين.",
+  reply:"اكتب رد…", firstReply:"اكتب تعليق…", send:"إرسال", del:"حذف", loginToComment:"سجّل دخولك عشان تعلّق",
+  since:"مقيّم من", pReviews:"تقييم", pThoum:"متوسط الثوم", pSpent:"ر.س صرفها", pDrips:"مرة سالت",
+  fav:"محله المفضل", theirReviews:"تقييماته", noneYet:"ما قيّم شي للحين.",
+  notFound:"الصفحة غير موجودة", noUser:"ما فيه مستخدم بهذا الاسم", back:"رجوع",
+  b1:"أول تقييم", b5:"٥ محلات", b15:"١٥ محل", bThoum:"يحب الثوم", bHonest:"صريح", bPopular:"تقييماته مشهورة", bTalk:"كثير التعليق",
+  sar:"ر.س",
+  okWelcome:u=>`أهلاً ${u}`, okSpot:"تمت إضافة المحل. قيّمه الحين.", okReview:"تم حفظ التقييم.", okDeleted:"تم الحذف.",
+  confirmDel:"تحذف تقييمك؟ بتنحذف معه التعليقات والتفاعلات.",
+  errUser:"اسم المستخدم لازم يكون ٣–٢٠ حرف إنجليزي أو أرقام أو _.", errTaken:"اسم المستخدم مستخدم.",
+  errLogin:"اسم المستخدم أو كلمة المرور غلط.", errSpotDup:"المحل موجود في القائمة.", errLoad:"تعذر التحميل: ",
+  errGeneric:"صار خطأ: ",
+  ago:{now:"الآن", m:n=>`قبل ${n} د`, h:n=>`قبل ${n} س`, d:n=>`قبل ${n} يوم`},
+  foot:'مشروع مفتوح على <a href="https://github.com/afg707/shawarma-rank">GitHub</a>',
+},
+en:{
+  logo:'Shawarma <span>Rank</span>', title:"Shawarma Rank",
+  addSpot:"Add spot", login:"Log in", signup:"Sign up", logout:"Log out",
+  switchLang:"ع", themeDark:"☾", themeLight:"☀", themeTitle:"Toggle theme",
+  loading:"Loading…",
+  boardTitle:"Shawarma leaderboard", boardSub:"Reviews from people you know: thoum, meat, bread and price.",
+  stSpots:"spots", stReviews:"reviews", stUsers:"reviewers", stPrice:"avg price",
+  search:"Search by name, area or city", searchBtn:"Search",
+  noSpots:"No spots yet.", addFirst:"Add the first one",
+  colScore:"score", colThoum:"thoum", colPrice:"price", colBack:"return", colCount:"reviews",
+  rankNote:"Ranking accounts for the number of reviews, so one great review won't outrank 30 strong ones.",
+  latest:"Latest activity", rated:"rated", commentedOn:"commented on",
+  welcomeBack:"Welcome back", createAcc:"Create your account",
+  username:"Username", usernameHint:"3–20 letters, numbers or _", password:"Password",
+  loginBtn:"Log in", signupBtn:"Create account",
+  addTitle:"Add a spot", fName:"Name", fArea:"Area", fCity:"City",
+  phName:"e.g. Abu Ali Shawarma", phArea:"e.g. Al Olaya", phCity:"e.g. Riyadh", addBtn:"Add",
+  addedBy:"added by", onBoard:n=>`#${n} on the board`, nReviews:n=>`${n} review${n===1?"":"s"}`, noReviewsYet:"No reviews yet",
+  avgPrice:"Avg price", comingBack:"Going back", drips:"Dripped on clothes",
+  yourReview:"Edit your review", rateIt:"Rate this spot", price:"How much did you pay? (SAR)", phPrice:"e.g. 12",
+  comeAgain:"Would you go back?", drip:"It dripped on my clothes", notes:"Notes (optional)",
+  phNotes:"Pickles? Fries inside? Anything useful.", post:"Post review", update:"Update review",
+  deleteMine:"Delete my review", ateHere:"Eaten here?", loginToRate:"Log in to rate it",
+  reviewsTitle:"Reviews", noReviews:"No reviews yet.",
+  reply:"Reply…", firstReply:"Add a comment…", send:"Send", del:"delete", loginToComment:"Log in to comment",
+  since:"Reviewer since", pReviews:"reviews", pThoum:"avg thoum", pSpent:"SAR spent", pDrips:"drips",
+  fav:"Favorite spot", theirReviews:"Their reviews", noneYet:"No reviews yet.",
+  notFound:"Page not found", noUser:"No user with that name", back:"Back",
+  b1:"First review", b5:"5 spots", b15:"15 spots", bThoum:"Thoum lover", bHonest:"Honest", bPopular:"Popular reviews", bTalk:"Active commenter",
+  sar:"SAR",
+  okWelcome:u=>`Welcome, ${u}`, okSpot:"Spot added. Rate it now.", okReview:"Review saved.", okDeleted:"Deleted.",
+  confirmDel:"Delete your review? Its comments and reactions go too.",
+  errUser:"Username must be 3–20 letters, numbers or _.", errTaken:"That username is taken.",
+  errLogin:"Wrong username or password.", errSpotDup:"That spot is already listed.", errLoad:"Couldn't load: ",
+  errGeneric:"Something went wrong: ",
+  ago:{now:"just now", m:n=>`${n}m ago`, h:n=>`${n}h ago`, d:n=>`${n}d ago`},
+  foot:'Open source on <a href="https://github.com/afg707/shawarma-rank">GitHub</a>',
+}};
+let lang = document.documentElement.lang === "en" ? "en" : "ar";
+const t = k => T[lang][k];
+const ql = q => q[lang];
+const ca = k => COME_AGAIN[k][lang];
 
 // ---------------------------------------------------------------------------
 // Data
 // ---------------------------------------------------------------------------
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let db = {profiles:[], spots:[], reviews:[], comments:[], reactions:[]};
+let session = null, loaded = false;
+
 async function loadAll(){
   const tables = ["profiles","spots","reviews","comments","reactions"];
-  const res = await Promise.all(tables.map(t => sb.from(t).select("*")));
+  const res = await Promise.all(tables.map(x => sb.from(x).select("*")));
   const bad = res.find(r => r.error);
   if (bad) throw bad.error;
-  tables.forEach((t,i) => db[t] = res[i].data);
+  tables.forEach((x,i) => db[x] = res[i].data);
   loaded = true;
 }
-async function refresh(){ try { await loadAll(); } catch(e){ flash("Couldn't load reviews: " + e.message); } render(); }
+async function refresh(){ try { await loadAll(); } catch(e){ flash(t("errLoad") + e.message, true); } render(); }
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = v => v == null || isNaN(v) ? "–" : v.toFixed(1);
-const sar = v => v == null || isNaN(v) ? "–" : Math.round(v) + " SAR";
+const money = v => v == null || isNaN(v) ? "–" : `${Math.round(v)} ${t("sar")}`;
 const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
 const overall = r => avg(QUESTIONS.map(q => r[q.key]));
-const label = (key, v) => v ? QUESTIONS.find(q=>q.key===key).labels[Math.round(v)-1] : "";
+const label = (key, v) => v ? ql(QUESTIONS.find(q=>q.key===key)).labels[Math.round(v)-1] : "";
 const prof = id => db.profiles.find(p => p.id === id);
 const profByName = n => db.profiles.find(p => p.username.toLowerCase() === String(n).toLowerCase());
 const me = () => session ? prof(session.user.id) : null;
-const place = (...p) => p.filter(Boolean).map(esc).join(", ");
-const ago = iso => { const s = (Date.now() - new Date(iso))/1000;
-  return s<60?"just now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":Math.floor(s/86400)+"d ago"; };
-let flashMsg = "";
-const flash = m => flashMsg = m;
+const place = (...p) => p.filter(Boolean).map(esc).join(lang==="ar" ? "، " : ", ");
+const userLink = u => u ? `<a href="#/user/${encodeURIComponent(u.username)}"><bdi>@${esc(u.username)}</bdi></a>` : "";
+const ago = iso => { const s = (Date.now() - new Date(iso))/1000, a = t("ago");
+  return s<60?a.now:s<3600?a.m(Math.floor(s/60)):s<86400?a.h(Math.floor(s/3600)):a.d(Math.floor(s/86400)); };
+let flashMsg = "", flashErr = false;
+const flash = (m, err=false) => { flashMsg = m; flashErr = err; };
 
 function spotStats(s){
   const rs = db.reviews.filter(r => r.spot_id === s.id);
@@ -186,6 +368,21 @@ function ranked(q=""){
 }
 
 // ---------------------------------------------------------------------------
+// Language & theme
+// ---------------------------------------------------------------------------
+function setLang(l){
+  lang = l; try{ localStorage.setItem("sr-lang", l); }catch(e){}
+  document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+  render();
+}
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try{ localStorage.setItem("sr-theme", next); }catch(e){}
+  renderNav();
+}
+
+// ---------------------------------------------------------------------------
 // Router
 // ---------------------------------------------------------------------------
 const app = document.getElementById("app");
@@ -195,28 +392,32 @@ window.addEventListener("hashchange", () => { render(); refresh(); });
 function render(){
   const route = location.hash.slice(1) || "/";
   const [_, page, arg] = route.split("/").map(decodeURIComponent);
+  document.title = t("title");
+  document.getElementById("logo").innerHTML = t("logo");
+  document.getElementById("foot").innerHTML = t("foot");
   renderNav();
   let html;
-  if (!loaded) html = `<p class="loading">Heating up the saikh… 🌯</p>`;
+  if (!loaded) html = `<p class="loading">${t("loading")}</p>`;
   else if (page === "spot") html = viewSpot(+arg);
   else if (page === "user") html = viewUser(arg);
   else if (page === "add") html = session ? viewAdd() : viewAuth("login");
   else if (page === "login" || page === "signup") html = viewAuth(page);
   else html = viewBoard();
-  // keep what someone is typing in a comment box when the page refreshes
+  // keep anything typed in a comment box when the page refreshes
   const typing = [...app.querySelectorAll(".cmt-form input")].map(i => [i.dataset.r, i.value]).filter(x=>x[1]);
   const scrollY = route === lastRoute ? window.scrollY : 0;
-  app.innerHTML = (flashMsg ? `<div class="flash">${esc(flashMsg)}</div>` : "") + html;
+  app.innerHTML = (flashMsg ? `<div class="flash ${flashErr?"err":""}">${esc(flashMsg)}</div>` : "") + html;
   typing.forEach(([r,v]) => { const i = app.querySelector(`.cmt-form input[data-r="${r}"]`); if (i) i.value = v; });
   flashMsg = ""; window.scrollTo(0, scrollY); lastRoute = route;
 }
 function renderNav(){
-  const u = me();
-  document.getElementById("nav").innerHTML = session
-    ? `<a class="btn small" href="#/add">+ Add spot</a>
-       ${u ? `<a href="#/user/${encodeURIComponent(u.username)}">@${esc(u.username)}</a>` : ""}
-       <button class="link" onclick="logout()">Log out</button>`
-    : `<a href="#/login">Log in</a><a class="btn small" href="#/signup">Sign up</a>`;
+  const u = me(), dark = document.documentElement.dataset.theme === "dark";
+  document.getElementById("nav").innerHTML = `
+    ${session
+      ? `<a class="btn small" href="#/add">${t("addSpot")}</a>${u ? userLink(u) : ""}<button class="link" onclick="logout()">${t("logout")}</button>`
+      : `<a href="#/login">${t("login")}</a><a class="btn small" href="#/signup">${t("signup")}</a>`}
+    <button class="icon-btn" onclick="setLang('${lang==="ar"?"en":"ar"}')">${t("switchLang")}</button>
+    <button class="icon-btn" onclick="toggleTheme()" title="${t("themeTitle")}">${dark ? t("themeLight") : t("themeDark")}</button>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -225,66 +426,72 @@ function renderNav(){
 function viewBoard(){
   const q = sessionStorage.getItem("q") || "";
   const spots = ranked(q);
-  const medal = i => ["🥇","🥈","🥉"][i] || "#"+(i+1);
+  const allPrices = db.reviews.map(r=>r.price).filter(p=>p!=null).map(Number);
+  let pos = 0;
   return `
   <section class="hero">
-    <h1>The Official Shawarma Leaderboard</h1>
-    <p>Rated on thoum, meat, bread, feelings, and whether it was worth the riyals.</p>
-    <div class="stats">
-      <div><b>${db.spots.length}</b> spots</div><div><b>${db.reviews.length}</b> reviews</div>
-      <div><b>${db.profiles.length}</b> critics</div><div><b>${db.reviews.filter(r=>r.drip).length}</b> thobes stained</div>
-    </div>
+    <h1>${t("boardTitle")}</h1>
+    <p>${t("boardSub")}</p>
   </section>
+  <div class="stats">
+    <div><b>${db.spots.length}</b><span>${t("stSpots")}</span></div>
+    <div><b>${db.reviews.length}</b><span>${t("stReviews")}</span></div>
+    <div><b>${db.profiles.length}</b><span>${t("stUsers")}</span></div>
+    <div><b>${money(avg(allPrices))}</b><span>${t("stPrice")}</span></div>
+  </div>
   <form class="search" onsubmit="event.preventDefault();sessionStorage.setItem('q',this.q.value.trim());render()">
-    <input name="q" value="${esc(q)}" placeholder="Search by name, area or city…"><button class="btn">Search</button>
+    <input name="q" value="${esc(q)}" placeholder="${t("search")}"><button class="btn quiet">${t("searchBtn")}</button>
   </form>
-  ${!spots.length ? `<p class="empty">No spots yet. <a href="#/add">Add the first one!</a></p>` : `
-  <ol class="board">${spots.map((s,i)=>`
-    <li class="row ${s.n && i<3 ? "top"+(i+1) : ""}">
-      <span class="place">${s.n ? medal(i) : "🆕"}</span>
+  ${!spots.length ? `<p class="empty">${t("noSpots")} <a href="#/add">${t("addFirst")}</a></p>` : `
+  <ol class="board">${spots.map(s => { const p = s.n ? ++pos : null; return `
+    <li class="row">
+      <span class="pos ${p && p<=3 ? "p"+p : ""}">${p ?? "–"}</span>
       <a class="name" href="#/spot/${s.id}"><b>${esc(s.name)}</b><small>${place(s.area,s.city)}</small></a>
-      <span class="pill" title="Overall">⭐ ${fmt(s.avg)}</span>
-      <span class="pill" title="Thoum">🧄 ${fmt(s.thoum)}</span>
-      <span class="pill" title="Average price">💸 ${sar(s.price)}</span>
-      <span class="pill" title="Would come again">🔁 ${s.back==null?"–":s.back+"%"}</span>
-      <span class="count">${s.n} review${s.n===1?"":"s"}</span>
-    </li>`).join("")}</ol>
-  <p class="note">Ranking uses a weighted score, so a spot with one 5-star review doesn't beat a spot with 30 great ones.</p>`}
+      <div class="meta">
+        <div class="score"><b>${fmt(s.avg)}</b><span>${t("colScore")}</span></div>
+        <div><b>${fmt(s.thoum)}</b><span>${t("colThoum")}</span></div>
+        <div><b>${s.price==null?"–":Math.round(s.price)}</b><span>${t("colPrice")}</span></div>
+        <div><b>${s.back==null?"–":s.back+"%"}</b><span>${t("colBack")}</span></div>
+        <div><b>${s.n}</b><span>${t("colCount")}</span></div>
+      </div>
+    </li>`}).join("")}</ol>
+  <p class="note">${t("rankNote")}</p>`}
   ${latestActivity()}`;
 }
 
 function latestActivity(){
+  const spotName = id => esc(db.spots.find(s=>s.id===id)?.name);
   const items = [
-    ...db.reviews.map(r => ({t:r.updated_at, html:`<b>@${esc(prof(r.user_id)?.username)}</b> rated <a href="#/spot/${r.spot_id}">${esc(db.spots.find(s=>s.id===r.spot_id)?.name)}</a> ⭐ ${fmt(overall(r))}`})),
-    ...db.comments.map(c => { const r = db.reviews.find(x=>x.id===c.review_id); return r && ({t:c.created_at,
-      html:`<b>@${esc(prof(c.user_id)?.username)}</b> on <a href="#/spot/${r.spot_id}">@${esc(prof(r.user_id)?.username)}'s review</a>: “${esc(c.body.slice(0,60))}”`}); }),
-  ].filter(Boolean).sort((a,b)=>b.t.localeCompare(a.t)).slice(0,8);
+    ...db.reviews.map(r => ({at:r.updated_at, html:`${userLink(prof(r.user_id))} ${t("rated")} <a href="#/spot/${r.spot_id}">${spotName(r.spot_id)}</a> · <b>${fmt(overall(r))}</b>`})),
+    ...db.comments.map(c => { const r = db.reviews.find(x=>x.id===c.review_id); return r && ({at:c.created_at,
+      html:`${userLink(prof(c.user_id))} ${t("commentedOn")} <a href="#/spot/${r.spot_id}"><bdi>@${esc(prof(r.user_id)?.username)}</bdi></a>: <span class="muted">${esc(c.body.slice(0,60))}</span>`}); }),
+  ].filter(Boolean).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,8);
   if (!items.length) return "";
-  return `<section class="card" style="margin-top:16px"><h2 style="margin-top:0">🔔 Latest</h2>
-    ${items.map(i=>`<p class="cmt">${i.html} <span class="x">${ago(i.t)}</span></p>`).join("")}</section>`;
+  return `<section class="card" style="margin-top:20px"><h2>${t("latest")}</h2>
+    ${items.map(i=>`<p class="cmt">${i.html} <span class="x">${ago(i.at)}</span></p>`).join("")}</section>`;
 }
 
 function viewAuth(mode){
   return `<div class="card narrow">
-    <div class="tabs"><button class="${mode==="login"?"on":""}" onclick="go('#/login')">Log in</button>
-      <button class="${mode==="signup"?"on":""}" onclick="go('#/signup')">Sign up</button></div>
-    <h1>${mode==="signup" ? "Join the shawarma council" : "Welcome back"} 🌯</h1>
+    <div class="tabs"><button class="${mode==="login"?"on":""}" onclick="go('#/login')">${t("login")}</button>
+      <button class="${mode==="signup"?"on":""}" onclick="go('#/signup')">${t("signup")}</button></div>
+    <h1>${mode==="signup" ? t("createAcc") : t("welcomeBack")}</h1>
     <form onsubmit="event.preventDefault();auth('${mode}',this)">
-      <label>Username <input name="username" required autocomplete="username" maxlength="20" placeholder="3–20 letters, numbers or _"></label>
-      <label>Password <input type="password" name="password" required minlength="6" autocomplete="${mode==="signup"?"new-password":"current-password"}"></label>
-      <button class="btn wide" id="authBtn">${mode==="signup" ? "Create account" : "Log in"}</button>
+      <label>${t("username")} <input name="username" dir="ltr" required autocomplete="username" maxlength="20" placeholder="${t("usernameHint")}"></label>
+      <label>${t("password")} <input type="password" name="password" dir="ltr" required minlength="6" autocomplete="${mode==="signup"?"new-password":"current-password"}"></label>
+      <button class="btn wide" id="authBtn">${mode==="signup" ? t("signupBtn") : t("loginBtn")}</button>
     </form>
   </div>`;
 }
 
 function viewAdd(){
   return `<div class="card narrow">
-    <h1>Add a shawarma spot</h1>
+    <h1>${t("addTitle")}</h1>
     <form onsubmit="event.preventDefault();addSpot(this)">
-      <label>Name <input name="name" required maxlength="80" placeholder="e.g. Abu Ali Shawarma"></label>
-      <label>Area / neighborhood <input name="area" maxlength="60" placeholder="e.g. Al Olaya"></label>
-      <label>City <input name="city" maxlength="60" placeholder="e.g. Riyadh"></label>
-      <button class="btn wide">Add spot</button>
+      <label>${t("fName")} <input name="name" required maxlength="80" placeholder="${t("phName")}"></label>
+      <label>${t("fArea")} <input name="area" maxlength="60" placeholder="${t("phArea")}"></label>
+      <label>${t("fCity")} <input name="city" maxlength="60" placeholder="${t("phCity")}"></label>
+      <button class="btn wide">${t("addBtn")}</button>
     </form>
   </div>`;
 }
@@ -293,152 +500,149 @@ function reviewCard(r, showSpot){
   const u = prof(r.user_id), s = db.spots.find(x=>x.id===r.spot_id), my = session?.user.id;
   const head = showSpot
     ? `<a href="#/spot/${s.id}"><b>${esc(s.name)}</b></a> <small class="muted">${place(s.area,s.city)}</small>`
-    : `<a href="#/user/${encodeURIComponent(u?.username||"")}"><b>@${esc(u?.username||"unknown")}</b></a>`;
+    : `<b>${userLink(u)}</b>`;
   const rx = db.reactions.filter(x=>x.review_id===r.id);
   const cm = db.comments.filter(c=>c.review_id===r.id).sort((a,b)=>a.created_at.localeCompare(b.created_at));
   return `<article class="review">
-    <header>${head}<span class="pill">⭐ ${fmt(overall(r))}</span><span class="muted small">${ago(r.updated_at)}</span></header>
+    <header>${head}<span class="muted small">${ago(r.updated_at)}</span><span class="sc">${fmt(overall(r))}</span></header>
     <ul class="mini">
-      ${QUESTIONS.map(q=>`<li>${q.emoji} <b>${r[q.key]}</b> <span class="muted">${esc(q.labels[r[q.key]-1])}</span></li>`).join("")}
-      <li>💰 <b>${sar(r.price==null?null:Number(r.price))}</b></li><li>${COME_AGAIN[r.come_again]}</li>
-      ${r.drip ? "<li>🧺 Dripped on the thobe</li>" : ""}
+      ${QUESTIONS.map(q=>`<li><span class="muted">${ql(q).q}:</span> <b>${r[q.key]}</b> · ${esc(ql(q).labels[r[q.key]-1])}</li>`).join("")}
+      <li><span class="muted">${t("colPrice")}:</span> <b>${money(r.price==null?null:Number(r.price))}</b></li>
+      <li><span class="muted">${t("comeAgain")}</span> ${ca(r.come_again)}</li>
+      ${r.drip ? `<li class="muted">${t("drip")}</li>` : ""}
     </ul>
-    ${r.comment ? `<p class="comment">“${esc(r.comment)}”</p>` : ""}
+    ${r.comment ? `<p class="comment">${esc(r.comment)}</p>` : ""}
     <div class="react">${REACTIONS.map(e => { const c = rx.filter(x=>x.emoji===e); const on = c.some(x=>x.user_id===my);
-      return `<button class="${on?"on":""}" ${session?`onclick="react(${r.id},'${e}',${on})"`:"disabled"} title="${esc(c.map(x=>"@"+(prof(x.user_id)?.username||"")).join(", "))}">${e}${c.length?" "+c.length:""}</button>`; }).join("")}</div>
-    <div class="thread">
-      ${cm.map(c=>`<p class="cmt"><a href="#/user/${encodeURIComponent(prof(c.user_id)?.username||"")}"><b>@${esc(prof(c.user_id)?.username)}</b></a> ${esc(c.body)}
-        <span class="x">${ago(c.created_at)}</span>${c.user_id===my?` <button class="link x" onclick="delComment(${c.id})">delete</button>`:""}</p>`).join("")}
+      return `<button class="${on?"on":""}" ${session?`onclick="react(${r.id},'${e}',${on})"`:"disabled"} title="${esc(c.map(x=>"@"+(prof(x.user_id)?.username||"")).join(", "))}">${e}${c.length?`<span>${c.length}</span>`:""}</button>`; }).join("")}</div>
+    ${(cm.length || session) ? `<div class="thread">
+      ${cm.map(c=>`<p class="cmt">${userLink(prof(c.user_id))} ${esc(c.body)}
+        <span class="x">${ago(c.created_at)}</span>${c.user_id===my?` <button class="link x" onclick="delComment(${c.id})">${t("del")}</button>`:""}</p>`).join("")}
       ${session ? `<form class="cmt-form" onsubmit="event.preventDefault();addComment(${r.id},this)">
-        <input name="body" data-r="${r.id}" maxlength="300" placeholder="${cm.length?"Reply…":"Say something… (bro 5 for thoum?? no way)"}" required>
-        <button class="btn">Send</button></form>`
-      : cm.length ? "" : `<p class="cmt muted"><a href="#/login">Log in</a> to comment</p>`}
-    </div>
+        <input name="body" data-r="${r.id}" maxlength="300" placeholder="${cm.length?t("reply"):t("firstReply")}" required>
+        <button class="btn quiet">${t("send")}</button></form>` : ""}
+    </div>` : ""}
   </article>`;
 }
 
 function viewSpot(id){
   const raw = db.spots.find(s=>s.id===id);
-  if (!raw) return `<div class="card narrow center"><h1>404 🌯💥</h1><p>This spot fell out of the wrap.</p><a class="btn" href="#/">Back</a></div>`;
+  if (!raw) return notFound(t("notFound"));
   const s = spotStats(raw);
   const pos = ranked().filter(x=>x.n).findIndex(x=>x.id===id);
   const mine = session && s.rs.find(r=>r.user_id===session.user.id);
-  const adder = prof(s.added_by);
   const counts = {}; s.rs.forEach(r => counts[r.come_again]=(counts[r.come_again]||0)+1);
   return `
   <section class="card">
     <div class="spot-head">
       <div><h1>${esc(s.name)}</h1>
-        <p class="muted">${place(s.area,s.city)}${adder?` · added by <a href="#/user/${encodeURIComponent(adder.username)}">@${esc(adder.username)}</a>`:""}</p></div>
+        <p class="muted" style="margin:0">${place(s.area,s.city)}${prof(s.added_by)?` · ${t("addedBy")} ${userLink(prof(s.added_by))}`:""}</p></div>
       <div class="big-score">${s.n
-        ? `<b>${fmt(s.avg)}</b><small>${pos>=0?`#${pos+1} on the board · `:""}${s.n} review${s.n===1?"":"s"}</small>`
-        : `<b>–</b><small>No reviews yet</small>`}</div>
+        ? `<b>${fmt(s.avg)}</b><small>${pos>=0?t("onBoard")(pos+1)+" · ":""}${t("nReviews")(s.n)}</small>`
+        : `<b>–</b><small>${t("noReviewsYet")}</small>`}</div>
     </div>
     ${s.n ? `<div class="bars">${QUESTIONS.map(q=>{ const v = avg(s.rs.map(r=>r[q.key])); return `
-      <div class="bar"><span class="q">${q.emoji} ${q.q}</span>
+      <div class="bar"><span class="q">${ql(q).q}</span>
         <span class="track"><span class="fill" style="width:${Math.round(v/5*100)}%"></span></span>
-        <span class="v">${fmt(v)}</span><span class="verdict">“${esc(label(q.key,v))}”</span></div>`}).join("")}</div>
+        <span class="v">${fmt(v)}</span><span class="verdict">${esc(label(q.key,v))}</span></div>`}).join("")}</div>
       <div class="facts">
-        <div>💸 Avg price <b>${sar(s.price)}</b>${s.minP!=null&&s.minP!==s.maxP?` <small>(${Math.round(s.minP)}–${Math.round(s.maxP)})</small>`:""}</div>
-        <div>🔁 Coming again: ${Object.keys(COME_AGAIN).filter(k=>counts[k]).map(k=>`<span class="tag">${COME_AGAIN[k].split(" ")[0]} ${counts[k]}</span>`).join("")}</div>
-        <div>🧺 Thobe drips <b>${s.drips}</b></div>
+        <div>${t("avgPrice")}: <b>${money(s.price)}</b>${s.minP!=null&&s.minP!==s.maxP?` <small>(${Math.round(s.minP)}–${Math.round(s.maxP)})</small>`:""}</div>
+        <div>${t("comingBack")}: <b>${s.back}%</b></div>
+        ${s.drips ? `<div>${t("drips")}: <b>${s.drips}</b></div>` : ""}
       </div>` : ""}
   </section>
   <section class="card" id="review">
   ${session ? `
-    <h2>${mine?"Update your review":"How was it?"}</h2>
-    <form class="review-form" onsubmit="event.preventDefault();saveReview(${s.id},this)">
-      ${QUESTIONS.map(q=>`<fieldset><legend>${q.emoji} ${q.q}</legend><div class="choices">
-        ${q.labels.map((l,i)=>`<label class="choice"><input type="radio" name="${q.key}" value="${i+1}" required ${mine&&mine[q.key]===i+1?"checked":""}><span><b>${i+1}</b> ${esc(l)}</span></label>`).join("")}
+    <h2>${mine?t("yourReview"):t("rateIt")}</h2>
+    <form onsubmit="event.preventDefault();saveReview(${s.id},this)" style="margin-top:14px">
+      ${QUESTIONS.map(q=>`<fieldset><legend>${ql(q).q}</legend><div class="choices">
+        ${ql(q).labels.map((l,i)=>`<label class="choice"><input type="radio" name="${q.key}" value="${i+1}" required ${mine&&mine[q.key]===i+1?"checked":""}><span><b>${i+1}</b>${esc(l)}</span></label>`).join("")}
       </div></fieldset>`).join("")}
-      <fieldset><legend>💰 How much did you pay? (SAR)</legend>
-        <input type="number" name="price" min="0" max="10000" step="0.5" placeholder="e.g. 12" value="${mine&&mine.price!=null?Number(mine.price):""}"></fieldset>
-      <fieldset><legend>🔁 Will you come again?</legend><div class="choices">
-        ${Object.entries(COME_AGAIN).map(([k,l])=>`<label class="choice"><input type="radio" name="come_again" value="${k}" required ${mine&&mine.come_again===k?"checked":""}><span>${l}</span></label>`).join("")}
+      <fieldset class="price"><legend>${t("price")}</legend>
+        <input type="number" name="price" min="0" max="10000" step="0.5" inputmode="decimal" placeholder="${t("phPrice")}" value="${mine&&mine.price!=null?Number(mine.price):""}"></fieldset>
+      <fieldset><legend>${t("comeAgain")}</legend><div class="choices">
+        ${Object.keys(COME_AGAIN).map(k=>`<label class="choice"><input type="radio" name="come_again" value="${k}" required ${mine&&mine.come_again===k?"checked":""}><span>${ca(k)}</span></label>`).join("")}
       </div></fieldset>
-      <label class="check"><input type="checkbox" name="drip" ${mine&&mine.drip?"checked":""}> 🧺 It dripped on my thobe / shirt</label>
-      <fieldset><legend>📝 Anything else? (optional)</legend>
-        <textarea name="comment" maxlength="500" rows="3" placeholder="Extra pickles? Fries inside? Tell the people.">${esc(mine?.comment||"")}</textarea></fieldset>
-      <button class="btn wide">${mine?"Update review":"Post review"} 🌯</button>
+      <label class="check"><input type="checkbox" name="drip" ${mine&&mine.drip?"checked":""}> ${t("drip")}</label>
+      <fieldset><legend>${t("notes")}</legend>
+        <textarea name="comment" maxlength="500" rows="3" placeholder="${t("phNotes")}">${esc(mine?.comment||"")}</textarea></fieldset>
+      <button class="btn wide">${mine?t("update"):t("post")}</button>
     </form>
-    ${mine?`<button class="link danger" onclick="deleteReview(${mine.id})">Delete my review</button>`:""}`
-  : `<h2>Ate here?</h2><p><a class="btn" href="#/login">Log in to rate it</a></p>`}
+    ${mine?`<button class="link danger" onclick="deleteReview(${mine.id})">${t("deleteMine")}</button>`:""}`
+  : `<h2>${t("ateHere")}</h2><p style="margin:10px 0 0"><a class="btn" href="#/login">${t("loginToRate")}</a></p>`}
   </section>
-  <section><h2>What people said</h2>
-    ${s.rs.length ? [...s.rs].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).map(r=>reviewCard(r,false)).join("") : `<p class="empty">No reviews yet. Be the first brave stomach.</p>`}
-  </section>`;
+  <h2>${t("reviewsTitle")}</h2>
+  ${s.rs.length ? [...s.rs].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).map(r=>reviewCard(r,false)).join("") : `<p class="empty">${t("noReviews")}</p>`}`;
 }
 
 function viewUser(name){
   const u = profByName(name);
-  if (!u) return `<div class="card narrow center"><h1>404 🌯💥</h1><p>No critic with that name.</p><a class="btn" href="#/">Back</a></div>`;
+  if (!u) return notFound(t("noUser"));
   const rs = db.reviews.filter(r=>r.user_id===u.id).sort((a,b)=>overall(b)-overall(a));
   const n = rs.length, avgThoum = avg(rs.map(r=>r.thoum));
   const spent = rs.reduce((a,r)=>a+Number(r.price||0),0), drips = rs.filter(r=>r.drip).length;
-  const fires = db.reactions.filter(x => x.emoji==="🔥" && rs.some(r=>r.id===x.review_id)).length;
+  const fires = db.reactions.filter(x => rs.some(r=>r.id===x.review_id)).length;
   const said = db.comments.filter(c=>c.user_id===u.id).length;
   const badges = [];
-  if (n>=1) badges.push("🌯 First Bite");
-  if (n>=5) badges.push("🗺️ Shawarma Explorer");
-  if (n>=15) badges.push("👑 Shawarma Sheikh");
-  if (drips>=3) badges.push("🧺 Laundry's Best Customer");
-  if (n && avgThoum>=4.5) badges.push("🧄 Garlic Royalty");
-  if (rs.some(r=>r.come_again==="line")) badges.push("🏃 Back in Line");
-  if (rs.some(r=>r.come_again==="no")) badges.push("🚫 Brutally Honest");
-  if (fires>=5) badges.push("🔥 Hot Takes");
-  if (said>=10) badges.push("🗣️ Yapper");
+  if (n>=1) badges.push(t("b1"));
+  if (n>=5) badges.push(t("b5"));
+  if (n>=15) badges.push(t("b15"));
+  if (n>=3 && avgThoum>=4.5) badges.push(t("bThoum"));
+  if (rs.some(r=>r.come_again==="no")) badges.push(t("bHonest"));
+  if (fires>=10) badges.push(t("bPopular"));
+  if (said>=10) badges.push(t("bTalk"));
   const fav = n ? db.spots.find(s=>s.id===rs[0].spot_id) : null;
   return `
   <section class="card">
-    <h1>@${esc(u.username)}</h1>
-    <p class="muted">Shawarma critic since ${u.created_at.slice(0,10)}</p>
+    <h1><bdi>@${esc(u.username)}</bdi></h1>
+    <p class="muted" style="margin:0">${t("since")} ${u.created_at.slice(0,10)}</p>
     ${badges.length?`<div class="badges">${badges.map(b=>`<span class="badge">${b}</span>`).join("")}</div>`:""}
-    <div class="stats">
-      <div><b>${n}</b> reviews</div><div><b>${fmt(avgThoum)}</b> avg thoum</div>
-      <div><b>${Math.round(spent)}</b> SAR spent</div><div><b>${drips}</b> thobe drips</div>
+    <div class="stats" style="margin-bottom:0">
+      <div><b>${n}</b><span>${t("pReviews")}</span></div><div><b>${fmt(avgThoum)}</b><span>${t("pThoum")}</span></div>
+      <div><b>${Math.round(spent)}</b><span>${t("pSpent")}</span></div><div><b>${drips}</b><span>${t("pDrips")}</span></div>
     </div>
-    ${fav?`<p>👑 Favorite spot: <b>${esc(fav.name)}</b></p>`:""}
+    ${fav?`<p style="margin:14px 0 0">${t("fav")}: <a href="#/spot/${fav.id}"><b>${esc(fav.name)}</b></a></p>`:""}
   </section>
-  <section><h2>Their rankings</h2>
-    ${n ? rs.map(r=>reviewCard(r,true)).join("") : `<p class="empty">Hasn't rated anything yet. Suspicious.</p>`}
-  </section>`;
+  <h2>${t("theirReviews")}</h2>
+  ${n ? rs.map(r=>reviewCard(r,true)).join("") : `<p class="empty">${t("noneYet")}</p>`}`;
 }
+
+const notFound = msg => `<div class="card narrow center"><h1>404</h1><p class="muted">${esc(msg)}</p><a class="btn quiet" href="#/">${t("back")}</a></div>`;
 
 // ---------------------------------------------------------------------------
 // Actions
 // ---------------------------------------------------------------------------
 async function run(promise, okMsg){
   const {error} = await promise;
-  if (error) { flash(friendly(error)); render(); return false; }
+  if (error) { flash(friendly(error), true); render(); return false; }
   if (okMsg) flash(okMsg);
   await refresh(); return true;
 }
 function friendly(e){
   const m = e.message || String(e);
-  if (/duplicate key.*spots/i.test(m)) return "That spot is already on the list.";
-  if (/profiles_username|already registered|already exists|Database error saving new user/i.test(m)) return "That username is taken.";
-  if (/Invalid login/i.test(m)) return "Wrong username or password.";
-  return "Oops: " + m;
+  if (/duplicate key.*spots|spots_unique_place/i.test(m)) return t("errSpotDup");
+  if (/profiles_username|already registered|already exists|Database error saving new user/i.test(m)) return t("errTaken");
+  if (/Invalid login/i.test(m)) return t("errLogin");
+  return t("errGeneric") + m;
 }
 async function auth(mode, f){
   const username = f.username.value.trim(), password = f.password.value;
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { flash("Username: 3–20 letters, numbers or _."); return render(); }
-  if (mode === "signup" && profByName(username)) { flash("That username is taken."); return render(); }
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { flash(t("errUser"), true); return render(); }
+  if (mode === "signup" && profByName(username)) { flash(t("errTaken"), true); return render(); }
   document.getElementById("authBtn").disabled = true;
   const email = username.toLowerCase() + "@" + EMAIL_DOMAIN;
   const {error} = mode === "signup"
     ? await sb.auth.signUp({email, password, options:{data:{username}}})
     : await sb.auth.signInWithPassword({email, password});
-  if (error) { flash(friendly(error)); return render(); }
-  flash(mode === "signup" ? `Welcome to the council of shawarma, ${username}! 🌯` : `Ahlan ${username}! 🌯`);
+  if (error) { flash(friendly(error), true); return render(); }
+  flash(t("okWelcome")(username));
   go("#/");
 }
 async function logout(){ await sb.auth.signOut(); go("#/"); }
 async function addSpot(f){
   const {data, error} = await sb.from("spots").insert({
     name:f.name.value.trim(), area:f.area.value.trim(), city:f.city.value.trim()}).select().single();
-  if (error) { flash(friendly(error)); return render(); }
-  flash("Spot added. Now tell us how it was 👇"); go("#/spot/" + data.id);
+  if (error) { flash(friendly(error), true); return render(); }
+  flash(t("okSpot")); go("#/spot/" + data.id);
 }
 async function saveReview(spotId, f){
   const p = f.price.value.trim();
@@ -447,12 +651,11 @@ async function saveReview(spotId, f){
   QUESTIONS.forEach(q => r[q.key] = +f[q.key].value);
   const mine = db.reviews.find(x => x.spot_id===spotId && x.user_id===session.user.id);
   await run(mine ? sb.from("reviews").update(r).eq("id", mine.id)
-                 : sb.from("reviews").insert({...r, spot_id: spotId}),
-            "Review saved. The shawarma council thanks you. 🌯");
+                 : sb.from("reviews").insert({...r, spot_id: spotId}), t("okReview"));
 }
 async function deleteReview(id){
-  if (!confirm("Delete your review? Its comments and reactions go too.")) return;
-  await run(sb.from("reviews").delete().eq("id", id), "Review deleted.");
+  if (!confirm(t("confirmDel"))) return;
+  await run(sb.from("reviews").delete().eq("id", id), t("okDeleted"));
 }
 async function react(reviewId, emoji, on){
   await run(on ? sb.from("reactions").delete().match({review_id:reviewId, emoji, user_id:session.user.id})

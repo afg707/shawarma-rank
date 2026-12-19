@@ -1,6 +1,6 @@
 # 🌯 Shawarma Rank
 
-A leaderboard for rating shawarma spots with your friends.
+A leaderboard for rating shawarma spots with your friends. Arabic by default, with English and a dark/light switch.
 
 **Play it:** https://afg707.github.io/shawarma-rank/ (or open `index.html` in any browser)
 
