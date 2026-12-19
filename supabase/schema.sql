@@ -120,3 +120,11 @@ create policy "delete own reactions" on public.reactions for delete to authentic
 -- Only the columns people should change are writable
 revoke update on public.reviews from authenticated;
 grant update (thoum, meat, bread, feeling, value, price, come_again, drip, comment) on public.reviews to authenticated;
+
+-- Let the website's API key reach the tables (the policies above still decide
+-- which rows each person can touch)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.spots, public.reviews, public.comments, public.reactions to anon, authenticated;
+grant insert on public.spots, public.reviews, public.comments, public.reactions to authenticated;
+grant delete on public.reviews, public.comments, public.reactions to authenticated;
+grant usage on all sequences in schema public to authenticated;
