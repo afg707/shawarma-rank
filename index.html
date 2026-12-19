@@ -197,6 +197,8 @@ legend{font-weight:600;margin-bottom:8px}
 .post-btn{color:var(--accent)!important;font-weight:700}
 @media (max-width:600px){.tiles{gap:4px}.tile{padding:7px 2px}.tile .tw{font-size:.66rem}}
 
+.feed-title{margin:28px 0 12px}
+.feed{max-width:620px;margin:0 auto}
 /* profile */
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .badge{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:3px 12px;font-size:.85rem}
@@ -282,7 +284,7 @@ ar:{
   noSpots:"ما فيه محلات للحين، ابدأ أنت.", addFirst:"أضف أول محل",
   colScore:"التقييم", colThoum:"الثوم", colPrice:"السعر", colBack:"بيرجعون", colCount:"تقييمات",
   rankNote:"الترتيب يحسب عدد التقييمات، فمحل عنده تقييم واحد ممتاز ما يتصدر على محل عنده ٣٠ تقييم قوي.",
-  latest:"آخر النشاط", rated:"قيّم", commentedOn:"علّق على تقييم",
+  latest:"آخر التقييمات", rated:"قيّم", commentedOn:"علّق على تقييم",
   welcomeBack:"أهلاً من جديد", createAcc:"أنشئ حسابك",
   username:"اسم المستخدم", usernameHint:"٣–٢٠ حرف إنجليزي أو أرقام أو _", password:"الرمز (٤ أرقام)", pinHint:"احفظه، تحتاجه للدخول",
   loginBtn:"دخول", signupBtn:"إنشاء الحساب",
@@ -320,7 +322,7 @@ en:{
   noSpots:"No spots yet.", addFirst:"Add the first one",
   colScore:"score", colThoum:"thoum", colPrice:"price", colBack:"return", colCount:"reviews",
   rankNote:"Ranking accounts for the number of reviews, so one great review won't outrank 30 strong ones.",
-  latest:"Latest activity", rated:"rated", commentedOn:"commented on",
+  latest:"Latest reviews", rated:"rated", commentedOn:"commented on",
   welcomeBack:"Welcome back", createAcc:"Create your account",
   username:"Username", usernameHint:"3–20 letters, numbers or _", password:"Code (4 digits)", pinHint:"Remember it, you need it to log in",
   loginBtn:"Log in", signupBtn:"Create account",
@@ -517,15 +519,10 @@ function viewBoard(){
 }
 
 function latestActivity(){
-  const spotName = id => esc(db.spots.find(s=>s.id===id)?.name);
-  const items = [
-    ...db.reviews.map(r => ({at:r.updated_at, html:`${userLink(prof(r.user_id))} ${t("rated")} <a href="#/spot/${r.spot_id}">${spotName(r.spot_id)}</a> · <b>${fmt(overall(r))}</b>`})),
-    ...db.comments.map(c => { const r = db.reviews.find(x=>x.id===c.review_id); return r && ({at:c.created_at,
-      html:`${userLink(prof(c.user_id))} ${t("commentedOn")} <a href="#/spot/${r.spot_id}"><bdi>@${esc(prof(r.user_id)?.username)}</bdi></a>: <span class="muted">${esc(c.body.slice(0,60))}</span>`}); }),
-  ].filter(Boolean).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,8);
-  if (!items.length) return "";
-  return `<section class="card" style="margin-top:20px"><h2>${t("latest")}</h2>
-    ${items.map(i=>`<p class="cmt">${i.html} <span class="x">${ago(i.at)}</span></p>`).join("")}</section>`;
+  const recent = [...db.reviews].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).slice(0, 15);
+  if (!recent.length) return "";
+  return `<h2 class="feed-title">${t("latest")}</h2>
+    <div class="feed">${recent.map(r => reviewCard(r, true)).join("")}</div>`;
 }
 
 function viewAuth(mode){
