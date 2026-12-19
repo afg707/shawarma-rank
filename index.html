@@ -257,8 +257,8 @@ const PIN_SUFFIX = "-shawarma-rank";           // turns the 4-digit code into a 
 const PRIOR_WEIGHT = 3, PRIOR_SCORE = 3;       // new spots start at a neutral 3/5
 const REACTIONS = ["🔥","🧄","😂","🤢","💯"];
 // Gold membership
-const GOLD_PRICE = 100;            // SAR per month
-const GOLD_DELIVERIES = 2;         // hand deliveries per month
+const GOLD_PRICE = 100;            // SAR, paid once
+const GOLD_FOREVER = 9999;         // months added when Gold is turned on (= forever)
 const WHATSAPP = "";               // Ahmad's WhatsApp in international format, e.g. "9665XXXXXXXX"
 // one-word verdict for a spot's overall score
 const VERDICTS = [
@@ -334,15 +334,15 @@ ar:{
   errGeneric:"صار خطأ: ",
   ago:{now:"الآن", m:n=>`قبل ${n} د`, h:n=>`قبل ${n} س`, d:n=>`قبل ${n} يوم`},
   foot:'مشروع مفتوح على <a href="https://github.com/afg707/shawarma-rank">GitHub</a>',
-  month:"شهر", yourName:"اسمك", perkName:"اسمك يطلع ذهبي في كل مكان",
-  perkDelivery:n=>`أحمد الغامدي يوصّل لك الشاورما بيده، ${n===2?"مرتين":n+" مرات"} بالشهر`,
-  goldSignupFirst:"سوّ حساب أول", goldActive:d=>`عضويتك Gold فعالة لين <b>${d}</b>`,
-  howToJoin:"تحوّل ١٠٠ ر.س لأحمد، ويفعّل لك Gold على طول.", joinBtn:"أبي أشترك (واتساب)",
+  once:"مرة وحدة", yourName:"اسمك", perkName:"اسمك يطلع ذهبي في كل مكان",
+  perkForever:"للأبد، تدفع مرة وحدة بس", perkDelivery:"أحمد الغامدي يوصّل لك شاورما بيده (مرة وحدة)",
+  goldSignupFirst:"سوّ حساب أول", goldActive:"أنت عضو <b>Gold</b> 👑",
+  howToJoin:"تحوّل ١٠٠ ر.س لأحمد مرة وحدة، ويفعّل لك Gold على طول.", joinBtn:"أبي Gold (واتساب)",
   orderBtn:"اطلب شاورما (واتساب)", contactAhmad:"كلّم أحمد الغامدي مباشرة عشان تشترك أو تطلب.",
-  waJoin:u=>`هلا أحمد، أبي أشترك في Gold بشاورما رانك. يوزري: ${u}`,
+  waJoin:u=>`هلا أحمد، أبي Gold في شاورما رانك. يوزري: ${u}`,
   waOrder:u=>`طلب Gold 🌯\nيوزري: ${u}\nالمحل: \nالطلب: \nالموقع: `,
-  admin:"لوحة التحكم", adminHint:"إذا أحد حوّل لك، اضغط +شهر. ينضاف شهر من اليوم، أو من نهاية اشتراكه إذا لسا فعّال.",
-  goldUntil:d=>`Gold لين ${d}`, notGold:"عادي", addMonth:"+ شهر Gold", removeGold:"إلغاء",
+  admin:"لوحة التحكم", adminHint:"إذا أحد حوّل لك ١٠٠ ر.س، اضغط تفعيل Gold. يبقى Gold للأبد.",
+  goldOn:"Gold ✓", notGold:"عادي", turnOn:"تفعيل Gold", removeGold:"إلغاء",
   confirmRemoveGold:"تلغي Gold لهذا الشخص؟", goldAdded:"تم تفعيل Gold.", goldRemoved:"تم إلغاء Gold.",
 },
 en:{
@@ -382,15 +382,15 @@ en:{
   errGeneric:"Something went wrong: ",
   ago:{now:"just now", m:n=>`${n}m ago`, h:n=>`${n}h ago`, d:n=>`${n}d ago`},
   foot:'Open source on <a href="https://github.com/afg707/shawarma-rank">GitHub</a>',
-  month:"month", yourName:"yourname", perkName:"your name shows in gold everywhere",
-  perkDelivery:n=>`Ahmad Alghamdi hand-delivers your shawarma, ${n} times a month`,
-  goldSignupFirst:"Create an account first", goldActive:d=>`Your Gold membership is active until <b>${d}</b>`,
-  howToJoin:"Send 100 SAR to Ahmad and he turns on Gold for you.", joinBtn:"Join Gold (WhatsApp)",
+  once:"one time", yourName:"yourname", perkName:"your name shows in gold everywhere",
+  perkForever:"Forever, you only pay once", perkDelivery:"Ahmad Alghamdi hand-delivers you a shawarma (one time)",
+  goldSignupFirst:"Create an account first", goldActive:"You're a <b>Gold</b> member 👑",
+  howToJoin:"Send 100 SAR to Ahmad once and he turns on Gold for you.", joinBtn:"Get Gold (WhatsApp)",
   orderBtn:"Order shawarma (WhatsApp)", contactAhmad:"Contact Ahmad Alghamdi directly to join or order.",
-  waJoin:u=>`Hi Ahmad, I want to join Gold on Shawarma Rank. Username: ${u}`,
+  waJoin:u=>`Hi Ahmad, I want Gold on Shawarma Rank. Username: ${u}`,
   waOrder:u=>`Gold order 🌯\nUsername: ${u}\nSpot: \nOrder: \nLocation: `,
-  admin:"Admin", adminHint:"When someone pays you, press +1 month. It adds a month from today, or from the end of their current Gold.",
-  goldUntil:d=>`Gold until ${d}`, notGold:"Regular", addMonth:"+1 month Gold", removeGold:"Remove",
+  admin:"Admin", adminHint:"When someone sends you 100 SAR, press Turn on Gold. It stays on forever.",
+  goldOn:"Gold ✓", notGold:"Regular", turnOn:"Turn on Gold", removeGold:"Remove",
   confirmRemoveGold:"Remove Gold from this person?", goldAdded:"Gold turned on.", goldRemoved:"Gold removed.",
 }};
 let lang = document.documentElement.lang === "en" ? "en" : "ar";
@@ -735,7 +735,6 @@ function viewUser(name){
 
 function viewGold(){
   const u = me(), gold = isGold(u);
-  const until = gold ? new Date(u.gold_until).toLocaleDateString(lang==="ar"?"ar-SA-u-ca-gregory-nu-latn":"en-GB") : "";
   const joinMsg = t("waJoin")(u?.username);
   const orderMsg = t("waOrder")(u?.username);
   const contact = (text, label) => WHATSAPP
@@ -744,32 +743,33 @@ function viewGold(){
   return `<section class="gold-card">
     <div class="gold-head">
       <span class="gold-tag big">GOLD</span>
-      <div class="gold-price"><b>${GOLD_PRICE}</b> ${t("sar")} <span>/ ${t("month")}</span></div>
+      <div class="gold-price"><b>${GOLD_PRICE}</b> ${t("sar")} <span>· ${t("once")}</span></div>
     </div>
     <ul class="perks">
       <li><span class="gold">@${esc(u?.username || t("yourName"))}</span> — ${t("perkName")}</li>
-      <li>${t("perkDelivery")(GOLD_DELIVERIES)}</li>
+      <li>${t("perkForever")}</li>
+      <li>${t("perkDelivery")}</li>
     </ul>
     ${!session
       ? `<a class="btn gold-btn wide" href="#/signup">${t("goldSignupFirst")}</a>`
       : gold
-        ? `<p class="center">${t("goldActive")(until)}</p>${contact(orderMsg, t("orderBtn"))}`
+        ? `<p class="center">${t("goldActive")}</p>${contact(orderMsg, t("orderBtn"))}`
         : `<p class="muted">${t("howToJoin")}</p>${contact(joinMsg, t("joinBtn"))}`}
   </section>`;
 }
 
 function viewAdmin(){
   const people = [...db.profiles].sort((a,b) => (isGold(b)-isGold(a)) || a.username.localeCompare(b.username));
-  const day = d => new Date(d).toISOString().slice(0,10);
   return `<section class="card">
     <h1>${t("admin")}</h1>
     <p class="muted">${t("adminHint")}</p>
     <div class="admin-list">${people.map(p => `
       <div class="admin-row">
-        <div>${userLink(p)}<div class="x">${isGold(p) ? t("goldUntil")(day(p.gold_until)) : t("notGold")}</div></div>
+        <div>${userLink(p)}<div class="x">${isGold(p) ? t("goldOn") : t("notGold")}</div></div>
         <div class="admin-btns">
-          <button class="btn small gold-btn" onclick="setGold('${p.id}',1)">${t("addMonth")}</button>
-          ${isGold(p) ? `<button class="btn small quiet" onclick="setGold('${p.id}',0)">${t("removeGold")}</button>` : ""}
+          ${isGold(p)
+            ? `<button class="btn small quiet" onclick="setGold('${p.id}',0)">${t("removeGold")}</button>`
+            : `<button class="btn small gold-btn" onclick="setGold('${p.id}',GOLD_FOREVER)">${t("turnOn")}</button>`}
         </div>
       </div>`).join("")}</div>
   </section>`;

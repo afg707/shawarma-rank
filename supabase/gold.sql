@@ -1,5 +1,6 @@
 -- Gold membership (run after schema.sql)
--- Gold is stored as an end date. Only admins can change it, through set_gold().
+-- Gold is a one-time 100 SAR payment. The site turns it on by calling set_gold(user, 9999),
+-- i.e. an end date far in the future. Only admins can change it.
 
 alter table public.profiles add column if not exists gold_until timestamptz;
 
