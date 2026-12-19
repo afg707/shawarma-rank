@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shawarma Rank{% endblock %} 🌯</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="{{ url_for('index') }}">🌯 Shawarma<span>Rank</span></a>
+  <nav>
+    {% if g.user %}
+      <a class="btn small" href="{{ url_for('new_spot') }}">+ Add spot</a>
+      <a href="{{ url_for('user', username=g.user.username) }}">@{{ g.user.username }}</a>
+      <form method="post" action="{{ url_for('logout') }}" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="link">Log out</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('login') }}">Log in</a>
+      <a class="btn small" href="{{ url_for('register') }}">Sign up</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% for msg in get_flashed_messages() %}<div class="flash">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Made with thoum 🧄 · rate responsibly, wear a bib</footer>
+</body>
+</html>

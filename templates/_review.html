@@ -1,0 +1,14 @@
+<article class="review">
+  <header>
+    {% if r.username %}<a href="{{ url_for('user', username=r.username) }}"><b>@{{ r.username }}</b></a>{% else %}<a href="{{ url_for('spot', spot_id=r.spot_id) }}"><b>{{ r.spot_name }}</b></a> <small class="muted">{{ [r.area, r.city]|select|join(', ') }}</small>{% endif %}
+    <span class="pill">⭐ {{ r.overall|score }}</span>
+    <span class="muted small">{{ r.updated_at[:10] }}</span>
+  </header>
+  <ul class="mini">
+    {% for q in QUESTIONS %}<li>{{ q.emoji }} <b>{{ r[q.key] }}</b> <span class="muted">{{ q.labels[r[q.key]] }}</span></li>{% endfor %}
+    <li>💰 <b>{{ r.price|sar }}</b></li>
+    <li>{{ COME_AGAIN[r.come_again] }}</li>
+    {% if r.thobe_drip %}<li>🧺 Dripped on the thobe</li>{% endif %}
+  </ul>
+  {% if r.comment %}<p class="comment">“{{ r.comment }}”</p>{% endif %}
+</article>

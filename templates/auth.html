@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sign up' if mode == 'register' else 'Log in' }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ 'Join the shawarma council' if mode == 'register' else 'Welcome back' }}</h1>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Username <input name="username" required autocomplete="username" value="{{ request.form.username or '' }}"></label>
+    <label>Password <input type="password" name="password" required autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"></label>
+    <button class="btn wide">{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
+  </form>
+  <p class="muted">
+    {% if mode == 'register' %}Already a critic? <a href="{{ url_for('login') }}">Log in</a>
+    {% else %}New here? <a href="{{ url_for('register') }}">Sign up</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

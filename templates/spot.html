@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ spot.name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="spot-head">
+    <div>
+      <h1>{{ spot.name }}</h1>
+      <p class="muted">{{ [spot.area, spot.city]|select|join(', ') }}{% if spot.added_by_name %} · added by <a href="{{ url_for('user', username=spot.added_by_name) }}">@{{ spot.added_by_name }}</a>{% endif %}</p>
+    </div>
+    <div class="big-score">
+      {% if stats.n %}<b>{{ stats.overall|score }}</b><small>{% if rank %}#{{ rank }} on the board · {% endif %}{{ stats.n }} review{{ '' if stats.n == 1 else 's' }}</small>
+      {% else %}<b>–</b><small>No reviews yet</small>{% endif %}
+    </div>
+  </div>
+
+  {% if stats.n %}
+  <div class="bars">
+    {% for q in QUESTIONS %}
+    {% set v = stats[q.key] %}
+    <div class="bar">
+      <span class="q">{{ q.emoji }} {{ q.question }}</span>
+      <span class="track"><span class="fill" style="width: {{ (v / 5 * 100)|round }}%"></span></span>
+      <span class="v">{{ v|score }}</span>
+      <span class="verdict">“{{ v|label(q.key) }}”</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="facts">
+    <div>💸 Avg price <b>{{ stats.price|sar }}</b>{% if stats.min_price is not none and stats.min_price != stats.max_price %} <small>({{ stats.min_price|int }}–{{ stats.max_price|int }})</small>{% endif %}</div>
+    <div>🔁 Coming again:
+      {% for k, label in COME_AGAIN.items() %}{% if come_again.get(k) %}<span class="tag">{{ label.split(' ')[0] }} {{ come_again[k] }}</span>{% endif %}{% endfor %}
+    </div>
+    <div>🧺 Thobe drips <b>{{ stats.drips or 0 }}</b></div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card" id="review">
+  {% if g.user %}
+  <h2>{{ 'Update your review' if mine else 'How was it?' }}</h2>
+  <form method="post" action="{{ url_for('save_review', spot_id=spot.id) }}" class="review-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% for q in QUESTIONS %}
+    <fieldset>
+      <legend>{{ q.emoji }} {{ q.question }}</legend>
+      <div class="choices">
+        {% for n, label in q.labels.items() %}
+        <label class="choice">
+          <input type="radio" name="{{ q.key }}" value="{{ n }}" required {% if mine and mine[q.key] == n %}checked{% endif %}>
+          <span><b>{{ n }}</b> {{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+
+    <fieldset>
+      <legend>💰 How much did you pay? (SAR)</legend>
+      <input type="number" name="price" min="0" max="10000" step="0.5" placeholder="e.g. 12" value="{{ '%g'|format(mine.price) if mine and mine.price is not none else '' }}">
+    </fieldset>
+
+    <fieldset>
+      <legend>🔁 Will you come again?</legend>
+      <div class="choices">
+        {% for k, label in COME_AGAIN.items() %}
+        <label class="choice"><input type="radio" name="come_again" value="{{ k }}" required {% if mine and mine.come_again == k %}checked{% endif %}><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <label class="check"><input type="checkbox" name="thobe_drip" value="1" {% if mine and mine.thobe_drip %}checked{% endif %}> 🧺 It dripped on my thobe / shirt</label>
+
+    <fieldset>
+      <legend>📝 Anything else? (optional)</legend>
+      <textarea name="comment" maxlength="500" rows="3" placeholder="Extra pickles? Fries inside? Tell the people.">{{ mine.comment if mine else '' }}</textarea>
+    </fieldset>
+
+    <button class="btn wide">{{ 'Update review' if mine else 'Post review' }} 🌯</button>
+  </form>
+  {% if mine %}
+  <form method="post" action="{{ url_for('delete_review', spot_id=spot.id) }}" class="inline" onsubmit="return confirm('Delete your review?')">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="link danger">Delete my review</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <h2>Ate here?</h2>
+  <p><a class="btn" href="{{ url_for('login', next=request.path) }}">Log in to rate it</a></p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>What people said</h2>
+  {% for r in reviews %}
+    {% include "_review.html" %}
+  {% else %}
+    <p class="empty">No reviews yet. Be the first brave stomach.</p>
+  {% endfor %}
+</section>
+{% endblock %}

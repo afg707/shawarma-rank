@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Add a spot{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Add a shawarma spot</h1>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Name <input name="name" required maxlength="80" placeholder="e.g. Abu Ali Shawarma"></label>
+    <label>Area / neighborhood <input name="area" maxlength="60" placeholder="e.g. Al Olaya"></label>
+    <label>City <input name="city" maxlength="60" placeholder="e.g. Riyadh"></label>
+    <button class="btn wide">Add spot</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}@{{ profile.username }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>@{{ profile.username }}</h1>
+  <p class="muted">Shawarma critic since {{ profile.created_at[:10] }}</p>
+  {% if badges %}<div class="badges">{% for b in badges %}<span class="badge">{{ b }}</span>{% endfor %}</div>{% endif %}
+  <div class="stats">
+    <div><b>{{ summary.n }}</b> reviews</div>
+    <div><b>{{ summary.avg_thoum|score }}</b> avg thoum</div>
+    <div><b>{{ summary.spent|round|int }}</b> SAR spent</div>
+    <div><b>{{ summary.drips }}</b> thobe drips</div>
+  </div>
+  {% if summary.fav %}<p>👑 Favorite spot: <b>{{ summary.fav }}</b></p>{% endif %}
+</section>
+<section>
+  <h2>Their rankings</h2>
+  {% for r in reviews %}
+    {% include "_review.html" %}
+  {% else %}
+    <p class="empty">Hasn't rated anything yet. Suspicious.</p>
+  {% endfor %}
+</section>
+{% endblock %}

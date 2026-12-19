@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>The Official Shawarma Leaderboard</h1>
+  <p>Rated on thoum, meat, bread, feelings, and whether it was worth the riyals.</p>
+  <div class="stats">
+    <div><b>{{ stats.spots }}</b> spots</div>
+    <div><b>{{ stats.reviews }}</b> reviews</div>
+    <div><b>{{ stats.users }}</b> critics</div>
+    <div><b>{{ stats.drips }}</b> thobes stained</div>
+  </div>
+</section>
+
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search by name, area or city…">
+  <button class="btn">Search</button>
+</form>
+
+{% if not spots %}
+  <p class="empty">No spots yet. {% if g.user %}<a href="{{ url_for('new_spot') }}">Add the first one</a>{% else %}<a href="{{ url_for('register') }}">Sign up</a> and add the first one{% endif %}!</p>
+{% else %}
+<ol class="board">
+  {% for s in spots %}
+  <li class="row {% if loop.index <= 3 and s.n_reviews %}top{{ loop.index }}{% endif %}">
+    <span class="place">
+      {% if s.n_reviews %}
+        {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}
+      {% else %}🆕{% endif %}
+    </span>
+    <a class="name" href="{{ url_for('spot', spot_id=s.id) }}">
+      <b>{{ s.name }}</b>
+      <small>{{ [s.area, s.city]|select|join(', ') }}</small>
+    </a>
+    <span class="pill" title="Overall average">⭐ {{ s.avg_score|score }}</span>
+    <span class="pill" title="Thoum average">🧄 {{ s.avg_thoum|score }}</span>
+    <span class="pill" title="Average price">💸 {{ s.avg_price|sar }}</span>
+    <span class="pill" title="Would come again">🔁 {% if s.come_again_pct is not none %}{{ s.come_again_pct }}%{% else %}–{% endif %}</span>
+    <span class="count">{{ s.n_reviews }} review{{ '' if s.n_reviews == 1 else 's' }}</span>
+  </li>
+  {% endfor %}
+</ol>
+<p class="note">Ranking uses a weighted score, so a spot with one 5-star review doesn't beat a spot with 30 great ones.</p>
+{% endif %}
+{% endblock %}
