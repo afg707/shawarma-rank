@@ -198,6 +198,7 @@ footer{text-align:center;color:var(--muted);padding:30px 0;font-size:.85rem}
 const SUPABASE_URL = "https://xjarqrptshksmiajqyop.supabase.co";
 const SUPABASE_KEY = "sb_publishable_69h6xTO9PWwf4hKOPii_sg_GXH2sdfR";
 const EMAIL_DOMAIN = "users.shawarma-rank.app"; // usernames become fake emails for login
+const PIN_SUFFIX = "-shawarma-rank";           // turns the 4-digit code into a 6+ character password
 const PRIOR_WEIGHT = 3, PRIOR_SCORE = 3;       // new spots start at a neutral 3/5
 const REACTIONS = ["🔥","🧄","😂","🤢","💯"];
 
@@ -245,7 +246,7 @@ ar:{
   rankNote:"الترتيب يحسب عدد التقييمات، فمحل عنده تقييم واحد ممتاز ما يتصدر على محل عنده ٣٠ تقييم قوي.",
   latest:"آخر النشاط", rated:"قيّم", commentedOn:"علّق على تقييم",
   welcomeBack:"أهلاً من جديد", createAcc:"أنشئ حسابك",
-  username:"اسم المستخدم", usernameHint:"٣–٢٠ حرف إنجليزي أو أرقام أو _", password:"كلمة المرور",
+  username:"اسم المستخدم", usernameHint:"٣–٢٠ حرف إنجليزي أو أرقام أو _", password:"الرمز (٤ أرقام)", pinHint:"احفظه، تحتاجه للدخول",
   loginBtn:"دخول", signupBtn:"إنشاء الحساب",
   addTitle:"إضافة محل", fName:"اسم المحل", fArea:"الحي", fCity:"المدينة",
   phName:"مثال: شاورما أبو علي", phArea:"مثال: العليا", phCity:"مثال: الرياض", addBtn:"إضافة",
@@ -265,7 +266,7 @@ ar:{
   okWelcome:u=>`أهلاً ${u}`, okSpot:"تمت إضافة المحل. قيّمه الحين.", okReview:"تم حفظ التقييم.", okDeleted:"تم الحذف.",
   confirmDel:"تحذف تقييمك؟ بتنحذف معه التعليقات والتفاعلات.",
   errUser:"اسم المستخدم لازم يكون ٣–٢٠ حرف إنجليزي أو أرقام أو _.", errTaken:"اسم المستخدم مستخدم.",
-  errLogin:"اسم المستخدم أو كلمة المرور غلط.", errSpotDup:"المحل موجود في القائمة.", errLoad:"تعذر التحميل: ",
+  errLogin:"اسم المستخدم أو الرمز غلط.", errPin:"الرمز لازم يكون ٤ أرقام.", errSpotDup:"المحل موجود في القائمة.", errLoad:"تعذر التحميل: ",
   errGeneric:"صار خطأ: ",
   ago:{now:"الآن", m:n=>`قبل ${n} د`, h:n=>`قبل ${n} س`, d:n=>`قبل ${n} يوم`},
   foot:'مشروع مفتوح على <a href="https://github.com/afg707/shawarma-rank">GitHub</a>',
@@ -283,7 +284,7 @@ en:{
   rankNote:"Ranking accounts for the number of reviews, so one great review won't outrank 30 strong ones.",
   latest:"Latest activity", rated:"rated", commentedOn:"commented on",
   welcomeBack:"Welcome back", createAcc:"Create your account",
-  username:"Username", usernameHint:"3–20 letters, numbers or _", password:"Password",
+  username:"Username", usernameHint:"3–20 letters, numbers or _", password:"Code (4 digits)", pinHint:"Remember it, you need it to log in",
   loginBtn:"Log in", signupBtn:"Create account",
   addTitle:"Add a spot", fName:"Name", fArea:"Area", fCity:"City",
   phName:"e.g. Abu Ali Shawarma", phArea:"e.g. Al Olaya", phCity:"e.g. Riyadh", addBtn:"Add",
@@ -303,7 +304,7 @@ en:{
   okWelcome:u=>`Welcome, ${u}`, okSpot:"Spot added. Rate it now.", okReview:"Review saved.", okDeleted:"Deleted.",
   confirmDel:"Delete your review? Its comments and reactions go too.",
   errUser:"Username must be 3–20 letters, numbers or _.", errTaken:"That username is taken.",
-  errLogin:"Wrong username or password.", errSpotDup:"That spot is already listed.", errLoad:"Couldn't load: ",
+  errLogin:"Wrong username or code.", errPin:"The code must be 4 digits.", errSpotDup:"That spot is already listed.", errLoad:"Couldn't load: ",
   errGeneric:"Something went wrong: ",
   ago:{now:"just now", m:n=>`${n}m ago`, h:n=>`${n}h ago`, d:n=>`${n}d ago`},
   foot:'Open source on <a href="https://github.com/afg707/shawarma-rank">GitHub</a>',
@@ -478,7 +479,8 @@ function viewAuth(mode){
     <h1>${mode==="signup" ? t("createAcc") : t("welcomeBack")}</h1>
     <form onsubmit="event.preventDefault();auth('${mode}',this)">
       <label>${t("username")} <input name="username" dir="ltr" required autocomplete="username" maxlength="20" placeholder="${t("usernameHint")}"></label>
-      <label>${t("password")} <input type="password" name="password" dir="ltr" required minlength="6" autocomplete="${mode==="signup"?"new-password":"current-password"}"></label>
+      <label>${t("password")} <input type="password" name="password" dir="ltr" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="${mode==="signup"?"new-password":"current-password"}" placeholder="••••" style="letter-spacing:.4em;max-width:160px">
+        ${mode==="signup" ? `<small class="muted" style="display:block;font-weight:400;margin-top:4px">${t("pinHint")}</small>` : ""}</label>
       <button class="btn wide" id="authBtn">${mode==="signup" ? t("signupBtn") : t("loginBtn")}</button>
     </form>
   </div>`;
@@ -625,8 +627,11 @@ function friendly(e){
   return t("errGeneric") + m;
 }
 async function auth(mode, f){
-  const username = f.username.value.trim(), password = f.password.value;
+  const username = f.username.value.trim(), pin = f.password.value.trim();
   if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { flash(t("errUser"), true); return render(); }
+  if (!/^[0-9]{4}$/.test(pin)) { flash(t("errPin"), true); return render(); }
+  // Supabase needs 6+ characters, so the 4-digit code is padded with a fixed suffix
+  const password = pin + PIN_SUFFIX;
   if (mode === "signup" && profByName(username)) { flash(t("errTaken"), true); return render(); }
   document.getElementById("authBtn").disabled = true;
   const email = username.toLowerCase() + "@" + EMAIL_DOMAIN;
