@@ -118,6 +118,7 @@ label input{margin-top:6px}
 .big-score{text-align:end}
 .big-score b{font-size:2.6rem;color:var(--accent);display:block;line-height:1;font-variant-numeric:tabular-nums}
 .big-score small{color:var(--muted)}
+.vd{font-weight:700;margin:4px 0 2px}
 .bars{margin-top:20px;display:grid;gap:12px}
 .bar{display:grid;grid-template-columns:150px 1fr 36px;gap:2px 12px;align-items:center}
 .bar .q{font-weight:500}
@@ -201,32 +202,37 @@ const EMAIL_DOMAIN = "users.shawarma-rank.app"; // usernames become fake emails 
 const PIN_SUFFIX = "-shawarma-rank";           // turns the 4-digit code into a 6+ character password
 const PRIOR_WEIGHT = 3, PRIOR_SCORE = 3;       // new spots start at a neutral 3/5
 const REACTIONS = ["🔥","🧄","😂","🤢","💯"];
+// one-word verdict for a spot's overall score
+const VERDICTS = [
+  [4.5, {ar:"تاريخي", en:"Legendary"}], [4, {ar:"أسطوري", en:"Excellent"}], [3.3, {ar:"يمشي حاله", en:"Solid"}],
+  [2.5, {ar:"عادي", en:"Average"}], [0, {ar:"خياس", en:"Bad"}]];
+const verdict = v => v == null ? "" : VERDICTS.find(([min]) => v >= min)[1][lang];
 
 // ---------------------------------------------------------------------------
 // Review questions (Arabic + English)
 // ---------------------------------------------------------------------------
 const QUESTIONS = [
   {key:"thoum",
-   ar:{q:"الثوم", labels:["ما له طعم","خفيف وناقص","مقبول","كثيف ونظيف","أفضل ثوم جربته"]},
+   ar:{q:"الثوم وش وضعه؟", labels:["وين الثوم؟","خفيف ما يبان","مضبوط","ثقيل ويعدّل المزاج","ما قدرت أسولف مع أحد"]},
    en:{q:"Thoum", labels:["Flavorless","Thin, not enough","Decent","Thick and clean","Best thoum I've had"]}},
   {key:"meat",
-   ar:{q:"اللحم", labels:["ناشف وبارد","ناشف","مقبول","طري ومحمّر","تتبيلة وتحمير ممتازة"]},
+   ar:{q:"اللحم؟", labels:["خياس","ناشف","يمشي","يا زينه","أسطوري"]},
    en:{q:"Meat", labels:["Dry and cold","Dry","Decent","Juicy, nicely charred","Perfect seasoning and char"]}},
   {key:"bread",
-   ar:{q:"الخبز واللف", labels:["تفكك","تشرّب وانفتح","ماسك","محمّص وماسك","لف مثالي"]},
+   ar:{q:"الخبز واللف", labels:["تفكك بيدي","تشرّب وانفتح","ماسك","محمّص ومشدود","لف تاريخي"]},
    en:{q:"Bread & wrap", labels:["Fell apart","Soggy, came open","Held together","Toasted and tight","Perfect wrap"]}},
   {key:"feeling",
-   ar:{q:"شعورك بعدها", labels:["ندمت","عادي","مبسوط","مبسوط جداً","للحين أفكر فيها"]},
+   ar:{q:"وش شعورك بعدها؟", labels:["ندمت","عادي","انبسطت","كيف ثاني","للحين أفكر فيها"]},
    en:{q:"How you felt after", labels:["Regretted it","Meh","Satisfied","Really happy","Still thinking about it"]}},
   {key:"value",
-   ar:{q:"يستاهل سعره؟", labels:["غالي بزيادة","غالي شوي","سعره مناسب","سعره ممتاز","رخيص على جودته"]},
+   ar:{q:"يسوى فلوسه؟", labels:["سرقة","غالي شوي","يستاهل","سعره حلو","ببلاش"]},
    en:{q:"Worth the price?", labels:["Overpriced","A bit pricey","Fair","Good deal","Cheap for the quality"]}},
 ];
 const COME_AGAIN = {
-  line:{ar:"راجع له قريب", en:"Going back soon"},
-  yes:{ar:"إيه", en:"Yes"},
+  line:{ar:"راجع له بكرة", en:"Going back tomorrow"},
+  yes:{ar:"أكيد", en:"For sure"},
   maybe:{ar:"يمكن", en:"Maybe"},
-  no:{ar:"لا", en:"No"},
+  no:{ar:"ما عاد أرجع", en:"Never again"},
 };
 
 // ---------------------------------------------------------------------------
@@ -238,10 +244,10 @@ ar:{
   addSpot:"أضف محل", login:"دخول", signup:"حساب جديد", logout:"خروج",
   switchLang:"EN", themeDark:"☾", themeLight:"☀", themeTitle:"تبديل الوضع",
   loading:"جاري التحميل…",
-  boardTitle:"ترتيب محلات الشاورما", boardSub:"تقييمات من ناس تعرفهم: الثوم، اللحم، الخبز، والسعر.",
+  boardTitle:"ترتيب محلات الشاورما", boardSub:"قيّم الشاورما مع الشباب: الثوم، اللحم، الخبز، والسعر.",
   stSpots:"محل", stReviews:"تقييم", stUsers:"مقيّم", stPrice:"متوسط السعر",
   search:"ابحث بالاسم أو الحي أو المدينة", searchBtn:"بحث",
-  noSpots:"ما فيه محلات للحين.", addFirst:"أضف أول محل",
+  noSpots:"ما فيه محلات للحين، ابدأ أنت.", addFirst:"أضف أول محل",
   colScore:"التقييم", colThoum:"الثوم", colPrice:"السعر", colBack:"بيرجعون", colCount:"تقييمات",
   rankNote:"الترتيب يحسب عدد التقييمات، فمحل عنده تقييم واحد ممتاز ما يتصدر على محل عنده ٣٠ تقييم قوي.",
   latest:"آخر النشاط", rated:"قيّم", commentedOn:"علّق على تقييم",
@@ -251,19 +257,19 @@ ar:{
   addTitle:"إضافة محل", fName:"اسم المحل", fArea:"الحي", fCity:"المدينة",
   phName:"مثال: شاورما أبو علي", phArea:"مثال: العليا", phCity:"مثال: الرياض", addBtn:"إضافة",
   addedBy:"أضافه", onBoard:n=>`المركز ${n}`, nReviews:n=>`${n} ${n===1?"تقييم":"تقييمات"}`, noReviewsYet:"لا توجد تقييمات بعد",
-  avgPrice:"متوسط السعر", comingBack:"بيرجعون له", drips:"سالت على الملابس",
-  yourReview:"عدّل تقييمك", rateIt:"قيّم المحل", price:"كم دفعت؟ (ر.س)", phPrice:"مثال: 12",
-  comeAgain:"بترجع له؟", drip:"سالت على ملابسي", notes:"ملاحظات (اختياري)",
-  phNotes:"مخللات؟ بطاطس داخل؟ أي شي يفيد غيرك.", post:"نشر التقييم", update:"تحديث التقييم",
-  deleteMine:"حذف تقييمي", ateHere:"أكلت من هنا؟", loginToRate:"سجّل دخولك عشان تقيّم",
-  reviewsTitle:"التقييمات", noReviews:"ما فيه تقييمات للحين.",
+  avgPrice:"متوسط السعر", comingBack:"بيرجعون له", drips:"نقّطت على الثوب",
+  yourReview:"عدّل تقييمك", rateIt:"وش رأيك فيه؟", price:"كم دفعت؟ (ر.س)", phPrice:"مثال: 12",
+  comeAgain:"بترجع له؟", drip:"نقّطت على ثوبي", notes:"ملاحظات (اختياري)",
+  phNotes:"مخلل؟ بطاطس داخل؟ قول للشباب.", post:"نشر التقييم", update:"تحديث التقييم",
+  deleteMine:"حذف تقييمي", ateHere:"جربته؟", loginToRate:"سجّل دخولك عشان تقيّم",
+  reviewsTitle:"التقييمات", noReviews:"محد قيّمه للحين.",
   reply:"اكتب رد…", firstReply:"اكتب تعليق…", send:"إرسال", del:"حذف", loginToComment:"سجّل دخولك عشان تعلّق",
-  since:"مقيّم من", pReviews:"تقييم", pThoum:"متوسط الثوم", pSpent:"ر.س صرفها", pDrips:"مرة سالت",
+  since:"مقيّم من", pReviews:"تقييم", pThoum:"متوسط الثوم", pSpent:"ر.س صرفها", pDrips:"مرة نقّطت",
   fav:"محله المفضل", theirReviews:"تقييماته", noneYet:"ما قيّم شي للحين.",
   notFound:"الصفحة غير موجودة", noUser:"ما فيه مستخدم بهذا الاسم", back:"رجوع",
-  b1:"أول تقييم", b5:"٥ محلات", b15:"١٥ محل", bThoum:"يحب الثوم", bHonest:"صريح", bPopular:"تقييماته مشهورة", bTalk:"كثير التعليق",
+  b1:"أول لقمة", b5:"٥ محلات", b15:"خبير شاورما", bThoum:"عاشق الثوم", bHonest:"ما يجامل", bPopular:"تقييماته مشهورة", bTalk:"كثير التعليق",
   sar:"ر.س",
-  okWelcome:u=>`أهلاً ${u}`, okSpot:"تمت إضافة المحل. قيّمه الحين.", okReview:"تم حفظ التقييم.", okDeleted:"تم الحذف.",
+  okWelcome:u=>`أهلاً ${u}`, okSpot:"تمت إضافة المحل. قيّمه الحين.", okReview:"وصل تقييمك.", okDeleted:"تم الحذف.",
   confirmDel:"تحذف تقييمك؟ بتنحذف معه التعليقات والتفاعلات.",
   errUser:"اسم المستخدم لازم يكون ٣–٢٠ حرف إنجليزي أو أرقام أو _.", errTaken:"اسم المستخدم مستخدم.",
   errLogin:"اسم المستخدم أو الرمز غلط.", errPin:"الرمز لازم يكون ٤ أرقام.", errSpotDup:"المحل موجود في القائمة.", errLoad:"تعذر التحميل: ",
@@ -389,7 +395,7 @@ function toggleTheme(){
 const app = document.getElementById("app");
 const go = h => location.hash = h;
 let lastRoute = "";
-window.addEventListener("hashchange", () => { render(); refresh(); });
+window.addEventListener("hashchange", () => { formDirty = false; render(); refresh(); });
 function render(){
   const route = location.hash.slice(1) || "/";
   const [_, page, arg] = route.split("/").map(decodeURIComponent);
@@ -404,12 +410,30 @@ function render(){
   else if (page === "add") html = session ? viewAdd() : viewAuth("login");
   else if (page === "login" || page === "signup") html = viewAuth(page);
   else html = viewBoard();
-  // keep anything typed in a comment box when the page refreshes
+  // keep anything typed or picked in forms when the page refreshes
   const typing = [...app.querySelectorAll(".cmt-form input")].map(i => [i.dataset.r, i.value]).filter(x=>x[1]);
+  const kept = route === lastRoute && !skipRestore ? snapshotForms() : null;
+  skipRestore = false;
   const scrollY = route === lastRoute ? window.scrollY : 0;
   app.innerHTML = (flashMsg ? `<div class="flash ${flashErr?"err":""}">${esc(flashMsg)}</div>` : "") + html;
   typing.forEach(([r,v]) => { const i = app.querySelector(`.cmt-form input[data-r="${r}"]`); if (i) i.value = v; });
+  if (kept) restoreForms(kept);
   flashMsg = ""; window.scrollTo(0, scrollY); lastRoute = route;
+}
+let formDirty = false;
+document.addEventListener("input", e => { if (e.target.closest("#app form")) formDirty = true; });
+document.addEventListener("change", e => { if (e.target.closest("#app form")) formDirty = true; });
+function snapshotForms(){
+  return [...app.querySelectorAll("form")].map(f => [...f.elements].filter(el => el.name).map(el =>
+    el.type === "radio" || el.type === "checkbox" ? [el.name, el.value, el.checked] : [el.name, null, el.value]));
+}
+function restoreForms(snap){
+  [...app.querySelectorAll("form")].forEach((f, i) => (snap[i] || []).forEach(([name, value, v]) => {
+    [...f.elements].filter(el => el.name === name).forEach(el => {
+      if (el.type === "radio" || el.type === "checkbox") { if (el.value === value) el.checked = v; }
+      else el.value = v;
+    });
+  }));
 }
 function renderNav(){
   const u = me(), dark = document.documentElement.dataset.theme === "dark";
@@ -449,7 +473,7 @@ function viewBoard(){
       <span class="pos ${p && p<=3 ? "p"+p : ""}">${p ?? "–"}</span>
       <a class="name" href="#/spot/${s.id}"><b>${esc(s.name)}</b><small>${place(s.area,s.city)}</small></a>
       <div class="meta">
-        <div class="score"><b>${fmt(s.avg)}</b><span>${t("colScore")}</span></div>
+        <div class="score"><b>${fmt(s.avg)}</b><span>${s.n ? verdict(s.avg) : t("colScore")}</span></div>
         <div><b>${fmt(s.thoum)}</b><span>${t("colThoum")}</span></div>
         <div><b>${s.price==null?"–":Math.round(s.price)}</b><span>${t("colPrice")}</span></div>
         <div><b>${s.back==null?"–":s.back+"%"}</b><span>${t("colBack")}</span></div>
@@ -539,7 +563,7 @@ function viewSpot(id){
       <div><h1>${esc(s.name)}</h1>
         <p class="muted" style="margin:0">${place(s.area,s.city)}${prof(s.added_by)?` · ${t("addedBy")} ${userLink(prof(s.added_by))}`:""}</p></div>
       <div class="big-score">${s.n
-        ? `<b>${fmt(s.avg)}</b><small>${pos>=0?t("onBoard")(pos+1)+" · ":""}${t("nReviews")(s.n)}</small>`
+        ? `<b>${fmt(s.avg)}</b><div class="vd">${verdict(s.avg)}</div><small>${pos>=0?t("onBoard")(pos+1)+" · ":""}${t("nReviews")(s.n)}</small>`
         : `<b>–</b><small>${t("noReviewsYet")}</small>`}</div>
     </div>
     ${s.n ? `<div class="bars">${QUESTIONS.map(q=>{ const v = avg(s.rs.map(r=>r[q.key])); return `
@@ -613,10 +637,12 @@ const notFound = msg => `<div class="card narrow center"><h1>404</h1><p class="m
 // ---------------------------------------------------------------------------
 // Actions
 // ---------------------------------------------------------------------------
-async function run(promise, okMsg){
+let skipRestore = false;
+async function run(promise, okMsg, resetForms = false){
   const {error} = await promise;
   if (error) { flash(friendly(error), true); render(); return false; }
   if (okMsg) flash(okMsg);
+  if (resetForms) { formDirty = false; skipRestore = true; } // show the saved review, not the old form state
   await refresh(); return true;
 }
 function friendly(e){
@@ -656,11 +682,11 @@ async function saveReview(spotId, f){
   QUESTIONS.forEach(q => r[q.key] = +f[q.key].value);
   const mine = db.reviews.find(x => x.spot_id===spotId && x.user_id===session.user.id);
   await run(mine ? sb.from("reviews").update(r).eq("id", mine.id)
-                 : sb.from("reviews").insert({...r, spot_id: spotId}), t("okReview"));
+                 : sb.from("reviews").insert({...r, spot_id: spotId}), t("okReview"), true);
 }
 async function deleteReview(id){
   if (!confirm(t("confirmDel"))) return;
-  await run(sb.from("reviews").delete().eq("id", id), t("okDeleted"));
+  await run(sb.from("reviews").delete().eq("id", id), t("okDeleted"), true);
 }
 async function react(reviewId, emoji, on){
   await run(on ? sb.from("reactions").delete().match({review_id:reviewId, emoji, user_id:session.user.id})
@@ -679,7 +705,7 @@ async function delComment(id){ await run(sb.from("comments").delete().eq("id", i
 sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
 sb.auth.getSession().then(({data}) => { session = data.session; refresh(); });
 // pick up friends' new reviews and comments every 20 seconds
-setInterval(() => { if (!document.hidden && !document.activeElement?.closest("form")) refresh(); }, 20000);
+setInterval(() => { if (!document.hidden && !formDirty && !document.activeElement?.closest("form")) refresh(); }, 20000);
 render();
 </script>
 </body>
