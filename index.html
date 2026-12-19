@@ -88,6 +88,17 @@ footer{text-align:center;color:var(--muted);padding:30px 0}
 .tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .btn.ghost{background:#fff;color:var(--brand)!important;border:2px solid var(--brand)}
 .mini-btn{font-size:.85rem}
+.react{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.react button{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:.9rem;cursor:pointer}
+.react button.on{border-color:var(--brand);background:#fff0e6}
+.react button:disabled{cursor:default;opacity:.8}
+.thread{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.cmt{font-size:.92rem;margin:4px 0}.cmt .x{color:var(--muted);font-size:.8rem;margin-left:6px}
+.cmt-form{display:flex;gap:6px;margin-top:6px}.cmt-form input{padding:6px 10px}
+.cmt-form button{padding:6px 12px;font-size:.9rem}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:8px;border-radius:10px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{border-color:var(--brand);color:var(--brand)}
+.loading{text-align:center;color:var(--muted);padding:40px}
 </style>
 </head>
 <body>
@@ -96,12 +107,20 @@ footer{text-align:center;color:var(--muted);padding:30px 0}
   <nav id="nav"></nav>
 </header>
 <main id="app"></main>
-<footer>Made with thoum 🧄 · rate responsibly, wear a bib<br><small>Reviews are saved in this browser. Use Export / Import to share them with friends.</small></footer>
+<footer>Made with thoum 🧄 · rate responsibly, wear a bib</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ---------------------------------------------------------------------------
-// The fun part: the review questions (edit these!)
+// Settings
 // ---------------------------------------------------------------------------
+// The publishable (anon) key is meant to be public: the database's
+// row-level security rules (supabase/schema.sql) decide who can change what.
+const SUPABASE_URL = "https://xjarqrptshksmiajqyop.supabase.co";
+const SUPABASE_KEY = "sb_publishable_69h6xTO9PWwf4hKOPii_sg_GXH2sdfR";
+const EMAIL_DOMAIN = "users.shawarma-rank.app"; // usernames become fake emails for login
+
+// The fun part: the review questions (edit the labels freely)
 const QUESTIONS = [
   {key:"thoum", emoji:"🧄", q:"How was the thoum?", labels:["Where's the garlic?","Shy little thoum","Respectable thoum","Can't talk to anyone for 3 hours","Vampires left the city"]},
   {key:"meat", emoji:"🍗", q:"How was the meat?", labels:["Was this cardboard?","Dry like the Nafud","It did the job","Juicy, crispy edges","Straight from the saikh to heaven"]},
@@ -110,20 +129,25 @@ const QUESTIONS = [
   {key:"value", emoji:"💸", q:"Worth the price?", labels:["Daylight robbery","A bit much","Fair","Good deal","Basically free"]},
 ];
 const COME_AGAIN = {line:"🏃 I'm already back in line", yes:"✅ Yes, for sure", maybe:"🤔 Maybe if I'm nearby", no:"🚫 Never again"};
-// Every spot starts as if it had PRIOR_WEIGHT reviews of PRIOR_SCORE,
-// so one 5-star review can't beat a spot with lots of great reviews.
-const PRIOR_WEIGHT = 3, PRIOR_SCORE = 3;
+const REACTIONS = ["🔥","🧄","😂","🤢","💯"];
+const PRIOR_WEIGHT = 3, PRIOR_SCORE = 3; // new spots start at a neutral 3/5
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let db = {profiles:[], spots:[], reviews:[], comments:[], reactions:[]};
+let session = null, loaded = false;
 
 // ---------------------------------------------------------------------------
-// Storage
+// Data
 // ---------------------------------------------------------------------------
-const KEY = "shawarma-rank-v1";
-let db = load();
-function blank(){ return {users:[], spots:[], reviews:[], current:null}; }
-function load(){ try{ return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); }catch(e){ return blank(); } }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-const now = () => new Date().toISOString();
+async function loadAll(){
+  const tables = ["profiles","spots","reviews","comments","reactions"];
+  const res = await Promise.all(tables.map(t => sb.from(t).select("*")));
+  const bad = res.find(r => r.error);
+  if (bad) throw bad.error;
+  tables.forEach((t,i) => db[t] = res[i].data);
+  loaded = true;
+}
+async function refresh(){ try { await loadAll(); } catch(e){ flash("Couldn't load reviews: " + e.message); } render(); }
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -134,27 +158,25 @@ const sar = v => v == null || isNaN(v) ? "–" : Math.round(v) + " SAR";
 const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
 const overall = r => avg(QUESTIONS.map(q => r[q.key]));
 const label = (key, v) => v ? QUESTIONS.find(q=>q.key===key).labels[Math.round(v)-1] : "";
-const me = () => db.users.find(u => u.id === db.current) || null;
-const userById = id => db.users.find(u => u.id === id);
-const userByName = n => db.users.find(u => u.name.toLowerCase() === String(n).toLowerCase());
+const prof = id => db.profiles.find(p => p.id === id);
+const profByName = n => db.profiles.find(p => p.username.toLowerCase() === String(n).toLowerCase());
+const me = () => session ? prof(session.user.id) : null;
 const place = (...p) => p.filter(Boolean).map(esc).join(", ");
+const ago = iso => { const s = (Date.now() - new Date(iso))/1000;
+  return s<60?"just now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":Math.floor(s/86400)+"d ago"; };
 let flashMsg = "";
-function flash(m){ flashMsg = m; }
+const flash = m => flashMsg = m;
 
 function spotStats(s){
-  const rs = db.reviews.filter(r => r.spotId === s.id);
+  const rs = db.reviews.filter(r => r.spot_id === s.id);
   const n = rs.length, scores = rs.map(overall);
-  const prices = rs.map(r=>r.price).filter(p => p != null);
-  const back = rs.filter(r => r.comeAgain==="line"||r.comeAgain==="yes").length;
-  return {
-    ...s, n, rs,
-    avg: avg(scores),
+  const prices = rs.map(r=>r.price).filter(p => p != null).map(Number);
+  const back = rs.filter(r => r.come_again==="line"||r.come_again==="yes").length;
+  return {...s, n, rs, avg: avg(scores),
     rank: n ? (PRIOR_WEIGHT*PRIOR_SCORE + scores.reduce((a,b)=>a+b,0)) / (PRIOR_WEIGHT+n) : null,
-    thoum: avg(rs.map(r=>r.thoum)),
-    price: avg(prices), minP: prices.length?Math.min(...prices):null, maxP: prices.length?Math.max(...prices):null,
-    back: n ? Math.round(100*back/n) : null,
-    drips: rs.filter(r=>r.drip).length,
-  };
+    thoum: avg(rs.map(r=>r.thoum)), price: avg(prices),
+    minP: prices.length?Math.min(...prices):null, maxP: prices.length?Math.max(...prices):null,
+    back: n ? Math.round(100*back/n) : null, drips: rs.filter(r=>r.drip).length};
 }
 function ranked(q=""){
   q = q.toLowerCase();
@@ -167,28 +189,34 @@ function ranked(q=""){
 // Router
 // ---------------------------------------------------------------------------
 const app = document.getElementById("app");
-function go(h){ location.hash = h; }
-window.addEventListener("hashchange", render);
+const go = h => location.hash = h;
+let lastRoute = "";
+window.addEventListener("hashchange", () => { render(); refresh(); });
 function render(){
-  const [_, page, arg] = decodeURIComponent(location.hash.slice(1) || "/").split("/");
+  const route = location.hash.slice(1) || "/";
+  const [_, page, arg] = route.split("/").map(decodeURIComponent);
   renderNav();
   let html;
-  if (page === "spot") html = viewSpot(arg);
+  if (!loaded) html = `<p class="loading">Heating up the saikh… 🌯</p>`;
+  else if (page === "spot") html = viewSpot(+arg);
   else if (page === "user") html = viewUser(arg);
-  else if (page === "add") html = me() ? viewAdd() : viewWho("add");
-  else if (page === "who") html = viewWho(arg);
+  else if (page === "add") html = session ? viewAdd() : viewAuth("login");
+  else if (page === "login" || page === "signup") html = viewAuth(page);
   else html = viewBoard();
+  // keep what someone is typing in a comment box when the page refreshes
+  const typing = [...app.querySelectorAll(".cmt-form input")].map(i => [i.dataset.r, i.value]).filter(x=>x[1]);
+  const scrollY = route === lastRoute ? window.scrollY : 0;
   app.innerHTML = (flashMsg ? `<div class="flash">${esc(flashMsg)}</div>` : "") + html;
-  flashMsg = "";
-  window.scrollTo(0,0);
+  typing.forEach(([r,v]) => { const i = app.querySelector(`.cmt-form input[data-r="${r}"]`); if (i) i.value = v; });
+  flashMsg = ""; window.scrollTo(0, scrollY); lastRoute = route;
 }
 function renderNav(){
   const u = me();
-  document.getElementById("nav").innerHTML = u
+  document.getElementById("nav").innerHTML = session
     ? `<a class="btn small" href="#/add">+ Add spot</a>
-       <a href="#/user/${encodeURIComponent(u.name)}">@${esc(u.name)}</a>
-       <button class="link" onclick="logout()">Switch</button>`
-    : `<a class="btn small" href="#/who">Who's eating?</a>`;
+       ${u ? `<a href="#/user/${encodeURIComponent(u.username)}">@${esc(u.username)}</a>` : ""}
+       <button class="link" onclick="logout()">Log out</button>`
+    : `<a href="#/login">Log in</a><a class="btn small" href="#/signup">Sign up</a>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -204,7 +232,7 @@ function viewBoard(){
     <p>Rated on thoum, meat, bread, feelings, and whether it was worth the riyals.</p>
     <div class="stats">
       <div><b>${db.spots.length}</b> spots</div><div><b>${db.reviews.length}</b> reviews</div>
-      <div><b>${db.users.length}</b> critics</div><div><b>${db.reviews.filter(r=>r.drip).length}</b> thobes stained</div>
+      <div><b>${db.profiles.length}</b> critics</div><div><b>${db.reviews.filter(r=>r.drip).length}</b> thobes stained</div>
     </div>
   </section>
   <form class="search" onsubmit="event.preventDefault();sessionStorage.setItem('q',this.q.value.trim());render()">
@@ -222,22 +250,29 @@ function viewBoard(){
       <span class="count">${s.n} review${s.n===1?"":"s"}</span>
     </li>`).join("")}</ol>
   <p class="note">Ranking uses a weighted score, so a spot with one 5-star review doesn't beat a spot with 30 great ones.</p>`}
-  <div class="tools">
-    <button class="btn ghost mini-btn" onclick="exportData()">⬇️ Export reviews</button>
-    <label class="btn ghost mini-btn" style="margin:0">⬆️ Import reviews<input type="file" accept=".json" hidden onchange="importData(this.files[0])"></label>
-  </div>`;
+  ${latestActivity()}`;
 }
 
-function viewWho(next){
-  const after = next === "add" ? "#/add" : "#/";
+function latestActivity(){
+  const items = [
+    ...db.reviews.map(r => ({t:r.updated_at, html:`<b>@${esc(prof(r.user_id)?.username)}</b> rated <a href="#/spot/${r.spot_id}">${esc(db.spots.find(s=>s.id===r.spot_id)?.name)}</a> ⭐ ${fmt(overall(r))}`})),
+    ...db.comments.map(c => { const r = db.reviews.find(x=>x.id===c.review_id); return r && ({t:c.created_at,
+      html:`<b>@${esc(prof(c.user_id)?.username)}</b> on <a href="#/spot/${r.spot_id}">@${esc(prof(r.user_id)?.username)}'s review</a>: “${esc(c.body.slice(0,60))}”`}); }),
+  ].filter(Boolean).sort((a,b)=>b.t.localeCompare(a.t)).slice(0,8);
+  if (!items.length) return "";
+  return `<section class="card" style="margin-top:16px"><h2 style="margin-top:0">🔔 Latest</h2>
+    ${items.map(i=>`<p class="cmt">${i.html} <span class="x">${ago(i.t)}</span></p>`).join("")}</section>`;
+}
+
+function viewAuth(mode){
   return `<div class="card narrow">
-    <h1>Who's eating? 🌯</h1>
-    ${db.users.length ? `<p class="muted">Pick your name:</p>
-      <div class="who">${db.users.map(u=>`<button onclick="login('${u.id}','${after}')">@${esc(u.name)}</button>`).join("")}</div>
-      <p class="muted">…or join as someone new:</p>` : `<p class="muted">Make a critic name to start rating.</p>`}
-    <form class="row-inline" onsubmit="event.preventDefault();signup(this.name.value,'${after}')">
-      <input name="name" placeholder="Your name (3–20 letters)" maxlength="20" required>
-      <button class="btn">Join</button>
+    <div class="tabs"><button class="${mode==="login"?"on":""}" onclick="go('#/login')">Log in</button>
+      <button class="${mode==="signup"?"on":""}" onclick="go('#/signup')">Sign up</button></div>
+    <h1>${mode==="signup" ? "Join the shawarma council" : "Welcome back"} 🌯</h1>
+    <form onsubmit="event.preventDefault();auth('${mode}',this)">
+      <label>Username <input name="username" required autocomplete="username" maxlength="20" placeholder="3–20 letters, numbers or _"></label>
+      <label>Password <input type="password" name="password" required minlength="6" autocomplete="${mode==="signup"?"new-password":"current-password"}"></label>
+      <button class="btn wide" id="authBtn">${mode==="signup" ? "Create account" : "Log in"}</button>
     </form>
   </div>`;
 }
@@ -255,34 +290,46 @@ function viewAdd(){
 }
 
 function reviewCard(r, showSpot){
-  const u = userById(r.userId), s = db.spots.find(x=>x.id===r.spotId);
+  const u = prof(r.user_id), s = db.spots.find(x=>x.id===r.spot_id), my = session?.user.id;
   const head = showSpot
     ? `<a href="#/spot/${s.id}"><b>${esc(s.name)}</b></a> <small class="muted">${place(s.area,s.city)}</small>`
-    : `<a href="#/user/${encodeURIComponent(u?.name||"")}"><b>@${esc(u?.name||"unknown")}</b></a>`;
+    : `<a href="#/user/${encodeURIComponent(u?.username||"")}"><b>@${esc(u?.username||"unknown")}</b></a>`;
+  const rx = db.reactions.filter(x=>x.review_id===r.id);
+  const cm = db.comments.filter(c=>c.review_id===r.id).sort((a,b)=>a.created_at.localeCompare(b.created_at));
   return `<article class="review">
-    <header>${head}<span class="pill">⭐ ${fmt(overall(r))}</span><span class="muted small">${r.updated.slice(0,10)}</span></header>
+    <header>${head}<span class="pill">⭐ ${fmt(overall(r))}</span><span class="muted small">${ago(r.updated_at)}</span></header>
     <ul class="mini">
       ${QUESTIONS.map(q=>`<li>${q.emoji} <b>${r[q.key]}</b> <span class="muted">${esc(q.labels[r[q.key]-1])}</span></li>`).join("")}
-      <li>💰 <b>${sar(r.price)}</b></li><li>${COME_AGAIN[r.comeAgain]}</li>
+      <li>💰 <b>${sar(r.price==null?null:Number(r.price))}</b></li><li>${COME_AGAIN[r.come_again]}</li>
       ${r.drip ? "<li>🧺 Dripped on the thobe</li>" : ""}
     </ul>
     ${r.comment ? `<p class="comment">“${esc(r.comment)}”</p>` : ""}
+    <div class="react">${REACTIONS.map(e => { const c = rx.filter(x=>x.emoji===e); const on = c.some(x=>x.user_id===my);
+      return `<button class="${on?"on":""}" ${session?`onclick="react(${r.id},'${e}',${on})"`:"disabled"} title="${esc(c.map(x=>"@"+(prof(x.user_id)?.username||"")).join(", "))}">${e}${c.length?" "+c.length:""}</button>`; }).join("")}</div>
+    <div class="thread">
+      ${cm.map(c=>`<p class="cmt"><a href="#/user/${encodeURIComponent(prof(c.user_id)?.username||"")}"><b>@${esc(prof(c.user_id)?.username)}</b></a> ${esc(c.body)}
+        <span class="x">${ago(c.created_at)}</span>${c.user_id===my?` <button class="link x" onclick="delComment(${c.id})">delete</button>`:""}</p>`).join("")}
+      ${session ? `<form class="cmt-form" onsubmit="event.preventDefault();addComment(${r.id},this)">
+        <input name="body" data-r="${r.id}" maxlength="300" placeholder="${cm.length?"Reply…":"Say something… (bro 5 for thoum?? no way)"}" required>
+        <button class="btn">Send</button></form>`
+      : cm.length ? "" : `<p class="cmt muted"><a href="#/login">Log in</a> to comment</p>`}
+    </div>
   </article>`;
 }
 
 function viewSpot(id){
   const raw = db.spots.find(s=>s.id===id);
   if (!raw) return `<div class="card narrow center"><h1>404 🌯💥</h1><p>This spot fell out of the wrap.</p><a class="btn" href="#/">Back</a></div>`;
-  const s = spotStats(raw), u = me();
+  const s = spotStats(raw);
   const pos = ranked().filter(x=>x.n).findIndex(x=>x.id===id);
-  const mine = u && s.rs.find(r=>r.userId===u.id);
-  const adder = userById(s.addedBy);
-  const counts = {}; s.rs.forEach(r => counts[r.comeAgain]=(counts[r.comeAgain]||0)+1);
+  const mine = session && s.rs.find(r=>r.user_id===session.user.id);
+  const adder = prof(s.added_by);
+  const counts = {}; s.rs.forEach(r => counts[r.come_again]=(counts[r.come_again]||0)+1);
   return `
   <section class="card">
     <div class="spot-head">
       <div><h1>${esc(s.name)}</h1>
-        <p class="muted">${place(s.area,s.city)}${adder?` · added by <a href="#/user/${encodeURIComponent(adder.name)}">@${esc(adder.name)}</a>`:""}</p></div>
+        <p class="muted">${place(s.area,s.city)}${adder?` · added by <a href="#/user/${encodeURIComponent(adder.username)}">@${esc(adder.username)}</a>`:""}</p></div>
       <div class="big-score">${s.n
         ? `<b>${fmt(s.avg)}</b><small>${pos>=0?`#${pos+1} on the board · `:""}${s.n} review${s.n===1?"":"s"}</small>`
         : `<b>–</b><small>No reviews yet</small>`}</div>
@@ -298,49 +345,53 @@ function viewSpot(id){
       </div>` : ""}
   </section>
   <section class="card" id="review">
-  ${u ? `
+  ${session ? `
     <h2>${mine?"Update your review":"How was it?"}</h2>
-    <form class="review-form" onsubmit="event.preventDefault();saveReview('${s.id}',this)">
+    <form class="review-form" onsubmit="event.preventDefault();saveReview(${s.id},this)">
       ${QUESTIONS.map(q=>`<fieldset><legend>${q.emoji} ${q.q}</legend><div class="choices">
         ${q.labels.map((l,i)=>`<label class="choice"><input type="radio" name="${q.key}" value="${i+1}" required ${mine&&mine[q.key]===i+1?"checked":""}><span><b>${i+1}</b> ${esc(l)}</span></label>`).join("")}
       </div></fieldset>`).join("")}
       <fieldset><legend>💰 How much did you pay? (SAR)</legend>
-        <input type="number" name="price" min="0" max="10000" step="0.5" placeholder="e.g. 12" value="${mine&&mine.price!=null?mine.price:""}"></fieldset>
+        <input type="number" name="price" min="0" max="10000" step="0.5" placeholder="e.g. 12" value="${mine&&mine.price!=null?Number(mine.price):""}"></fieldset>
       <fieldset><legend>🔁 Will you come again?</legend><div class="choices">
-        ${Object.entries(COME_AGAIN).map(([k,l])=>`<label class="choice"><input type="radio" name="comeAgain" value="${k}" required ${mine&&mine.comeAgain===k?"checked":""}><span>${l}</span></label>`).join("")}
+        ${Object.entries(COME_AGAIN).map(([k,l])=>`<label class="choice"><input type="radio" name="come_again" value="${k}" required ${mine&&mine.come_again===k?"checked":""}><span>${l}</span></label>`).join("")}
       </div></fieldset>
       <label class="check"><input type="checkbox" name="drip" ${mine&&mine.drip?"checked":""}> 🧺 It dripped on my thobe / shirt</label>
       <fieldset><legend>📝 Anything else? (optional)</legend>
         <textarea name="comment" maxlength="500" rows="3" placeholder="Extra pickles? Fries inside? Tell the people.">${esc(mine?.comment||"")}</textarea></fieldset>
       <button class="btn wide">${mine?"Update review":"Post review"} 🌯</button>
     </form>
-    ${mine?`<button class="link danger" onclick="deleteReview('${s.id}')">Delete my review</button>`:""}`
-  : `<h2>Ate here?</h2><p><a class="btn" href="#/who">Pick your name to rate it</a></p>`}
+    ${mine?`<button class="link danger" onclick="deleteReview(${mine.id})">Delete my review</button>`:""}`
+  : `<h2>Ate here?</h2><p><a class="btn" href="#/login">Log in to rate it</a></p>`}
   </section>
   <section><h2>What people said</h2>
-    ${s.rs.length ? [...s.rs].sort((a,b)=>b.updated.localeCompare(a.updated)).map(r=>reviewCard(r,false)).join("") : `<p class="empty">No reviews yet. Be the first brave stomach.</p>`}
+    ${s.rs.length ? [...s.rs].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).map(r=>reviewCard(r,false)).join("") : `<p class="empty">No reviews yet. Be the first brave stomach.</p>`}
   </section>`;
 }
 
 function viewUser(name){
-  const u = userByName(name);
+  const u = profByName(name);
   if (!u) return `<div class="card narrow center"><h1>404 🌯💥</h1><p>No critic with that name.</p><a class="btn" href="#/">Back</a></div>`;
-  const rs = db.reviews.filter(r=>r.userId===u.id).sort((a,b)=>overall(b)-overall(a));
+  const rs = db.reviews.filter(r=>r.user_id===u.id).sort((a,b)=>overall(b)-overall(a));
   const n = rs.length, avgThoum = avg(rs.map(r=>r.thoum));
-  const spent = rs.reduce((a,r)=>a+(r.price||0),0), drips = rs.filter(r=>r.drip).length;
+  const spent = rs.reduce((a,r)=>a+Number(r.price||0),0), drips = rs.filter(r=>r.drip).length;
+  const fires = db.reactions.filter(x => x.emoji==="🔥" && rs.some(r=>r.id===x.review_id)).length;
+  const said = db.comments.filter(c=>c.user_id===u.id).length;
   const badges = [];
   if (n>=1) badges.push("🌯 First Bite");
   if (n>=5) badges.push("🗺️ Shawarma Explorer");
   if (n>=15) badges.push("👑 Shawarma Sheikh");
   if (drips>=3) badges.push("🧺 Laundry's Best Customer");
   if (n && avgThoum>=4.5) badges.push("🧄 Garlic Royalty");
-  if (rs.some(r=>r.comeAgain==="line")) badges.push("🏃 Back in Line");
-  if (rs.some(r=>r.comeAgain==="no")) badges.push("🚫 Brutally Honest");
-  const fav = n ? db.spots.find(s=>s.id===rs[0].spotId) : null;
+  if (rs.some(r=>r.come_again==="line")) badges.push("🏃 Back in Line");
+  if (rs.some(r=>r.come_again==="no")) badges.push("🚫 Brutally Honest");
+  if (fires>=5) badges.push("🔥 Hot Takes");
+  if (said>=10) badges.push("🗣️ Yapper");
+  const fav = n ? db.spots.find(s=>s.id===rs[0].spot_id) : null;
   return `
   <section class="card">
-    <h1>@${esc(u.name)}</h1>
-    <p class="muted">Shawarma critic since ${u.created.slice(0,10)}</p>
+    <h1>@${esc(u.username)}</h1>
+    <p class="muted">Shawarma critic since ${u.created_at.slice(0,10)}</p>
     ${badges.length?`<div class="badges">${badges.map(b=>`<span class="badge">${b}</span>`).join("")}</div>`:""}
     <div class="stats">
       <div><b>${n}</b> reviews</div><div><b>${fmt(avgThoum)}</b> avg thoum</div>
@@ -356,66 +407,71 @@ function viewUser(name){
 // ---------------------------------------------------------------------------
 // Actions
 // ---------------------------------------------------------------------------
-function signup(name, after){
-  name = name.trim();
-  if (!/^[\p{L}\p{N}_ ]{3,20}$/u.test(name)) { flash("Name: 3–20 letters or numbers."); return render(); }
-  if (userByName(name)) { flash("That name is taken. Pick it from the list instead."); return render(); }
-  const u = {id:uid(), name, created:now()};
-  db.users.push(u); db.current = u.id; save();
-  flash(`Welcome to the council of shawarma, ${name}! 🌯`); go(after);
+async function run(promise, okMsg){
+  const {error} = await promise;
+  if (error) { flash(friendly(error)); render(); return false; }
+  if (okMsg) flash(okMsg);
+  await refresh(); return true;
 }
-function login(id, after){ db.current = id; save(); flash(`Ahlan ${me().name}! 🌯`); location.hash === after ? render() : go(after); }
-function logout(){ db.current = null; save(); go("#/who"); }
-function addSpot(f){
-  const name = f.name.value.trim().slice(0,80), area = f.area.value.trim().slice(0,60), city = f.city.value.trim().slice(0,60);
-  const key = s => [s.name,s.area,s.city].join("|").toLowerCase();
-  if (db.spots.some(s => key(s) === key({name,area,city}))) { flash("That spot is already on the list."); return render(); }
-  const s = {id:uid(), name, area, city, addedBy:db.current, created:now()};
-  db.spots.push(s); save();
-  flash("Spot added. Now tell us how it was 👇"); go("#/spot/"+s.id);
+function friendly(e){
+  const m = e.message || String(e);
+  if (/duplicate key.*spots/i.test(m)) return "That spot is already on the list.";
+  if (/profiles_username|already registered|already exists|Database error saving new user/i.test(m)) return "That username is taken.";
+  if (/Invalid login/i.test(m)) return "Wrong username or password.";
+  return "Oops: " + m;
 }
-function saveReview(spotId, f){
-  const u = me(); if (!u) return go("#/who");
-  const price = f.price.value.trim() === "" ? null : Math.max(0, Math.min(10000, parseFloat(f.price.value)));
-  const r = {spotId, userId:u.id, price: isNaN(price)?null:price, comeAgain:f.comeAgain.value,
-             drip:f.drip.checked, comment:f.comment.value.trim().slice(0,500), updated:now()};
+async function auth(mode, f){
+  const username = f.username.value.trim(), password = f.password.value;
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { flash("Username: 3–20 letters, numbers or _."); return render(); }
+  if (mode === "signup" && profByName(username)) { flash("That username is taken."); return render(); }
+  document.getElementById("authBtn").disabled = true;
+  const email = username.toLowerCase() + "@" + EMAIL_DOMAIN;
+  const {error} = mode === "signup"
+    ? await sb.auth.signUp({email, password, options:{data:{username}}})
+    : await sb.auth.signInWithPassword({email, password});
+  if (error) { flash(friendly(error)); return render(); }
+  flash(mode === "signup" ? `Welcome to the council of shawarma, ${username}! 🌯` : `Ahlan ${username}! 🌯`);
+  go("#/");
+}
+async function logout(){ await sb.auth.signOut(); go("#/"); }
+async function addSpot(f){
+  const {data, error} = await sb.from("spots").insert({
+    name:f.name.value.trim(), area:f.area.value.trim(), city:f.city.value.trim()}).select().single();
+  if (error) { flash(friendly(error)); return render(); }
+  flash("Spot added. Now tell us how it was 👇"); go("#/spot/" + data.id);
+}
+async function saveReview(spotId, f){
+  const p = f.price.value.trim();
+  const r = {price: p === "" ? null : Number(p), come_again: f.come_again.value,
+             drip: f.drip.checked, comment: f.comment.value.trim().slice(0,500)};
   QUESTIONS.forEach(q => r[q.key] = +f[q.key].value);
-  const i = db.reviews.findIndex(x=>x.spotId===spotId && x.userId===u.id);
-  if (i>=0) db.reviews[i] = {...db.reviews[i], ...r}; else db.reviews.push({id:uid(), ...r});
-  save(); flash("Review saved. The shawarma council thanks you. 🌯"); render();
+  const mine = db.reviews.find(x => x.spot_id===spotId && x.user_id===session.user.id);
+  await run(mine ? sb.from("reviews").update(r).eq("id", mine.id)
+                 : sb.from("reviews").insert({...r, spot_id: spotId}),
+            "Review saved. The shawarma council thanks you. 🌯");
 }
-function deleteReview(spotId){
-  if (!confirm("Delete your review?")) return;
-  db.reviews = db.reviews.filter(r => !(r.spotId===spotId && r.userId===db.current));
-  save(); flash("Review deleted."); render();
+async function deleteReview(id){
+  if (!confirm("Delete your review? Its comments and reactions go too.")) return;
+  await run(sb.from("reviews").delete().eq("id", id), "Review deleted.");
 }
-function exportData(){
-  const {current, ...data} = db;
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
-  a.download = "shawarma-rank-reviews.json"; a.click();
+async function react(reviewId, emoji, on){
+  await run(on ? sb.from("reactions").delete().match({review_id:reviewId, emoji, user_id:session.user.id})
+               : sb.from("reactions").insert({review_id:reviewId, emoji}));
 }
-function importData(file){
-  if (!file) return;
-  file.text().then(t => {
-    const d = JSON.parse(t);
-    let added = 0;
-    const mergeBy = (list, items, key) => (items||[]).forEach(x => { if (!list.some(y=>key(y)===key(x))) { list.push(x); added++; } });
-    // match users by name, spots by name+area+city so friends' files merge cleanly
-    const userMap = {}, spotMap = {};
-    (d.users||[]).forEach(u => { const ex = userByName(u.name); userMap[u.id] = ex ? ex.id : u.id; if (!ex) { db.users.push(u); added++; } });
-    const skey = s => [s.name,s.area,s.city].join("|").toLowerCase();
-    (d.spots||[]).forEach(s => { const ex = db.spots.find(x=>skey(x)===skey(s)); spotMap[s.id] = ex ? ex.id : s.id;
-      if (!ex) { db.spots.push({...s, addedBy:userMap[s.addedBy]||s.addedBy}); added++; } });
-    (d.reviews||[]).forEach(r => {
-      const nr = {...r, userId:userMap[r.userId]||r.userId, spotId:spotMap[r.spotId]||r.spotId};
-      const i = db.reviews.findIndex(x=>x.userId===nr.userId && x.spotId===nr.spotId);
-      if (i<0) { db.reviews.push(nr); added++; } else if (nr.updated > db.reviews[i].updated) { db.reviews[i] = nr; added++; }
-    });
-    save(); flash(`Imported! ${added} new thing${added===1?"":"s"} added.`); render();
-  }).catch(() => { flash("That file didn't look like Shawarma Rank reviews."); render(); });
+async function addComment(reviewId, f){
+  const body = f.body.value.trim(); if (!body) return;
+  f.body.value = "";
+  await run(sb.from("comments").insert({review_id:reviewId, body}));
 }
+async function delComment(id){ await run(sb.from("comments").delete().eq("id", id)); }
 
+// ---------------------------------------------------------------------------
+// Start
+// ---------------------------------------------------------------------------
+sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
+sb.auth.getSession().then(({data}) => { session = data.session; refresh(); });
+// pick up friends' new reviews and comments every 20 seconds
+setInterval(() => { if (!document.hidden && !document.activeElement?.closest("form")) refresh(); }, 20000);
 render();
 </script>
 </body>

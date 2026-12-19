@@ -18,12 +18,15 @@ Every review asks:
 | 🧺 Did it drip on your thobe? | yes / no |
 
 ## Features
-- **Critics:** pick your name or join as someone new. Switch between people on the same phone.
-- **Leaderboard:** 🥇🥈🥉 for the top 3. Each spot shows its overall score, thoum score, average price and the % of people who'd come again. You can search by name, area or city.
+- **Real accounts:** sign up with a username and password. Everyone shares one leaderboard.
+- **Comments and reactions:** reply to a friend's review ("bro 5 for thoum?? no way") and react with 🔥 🧄 😂 🤢 💯.
+- **🔔 Latest feed** on the home page shows new reviews and comments. The page refreshes every 20 seconds.
+- **Leaderboard:** 🥇🥈🥉, overall score, thoum score, average price and the % of people who'd come again.
 - **Fair ranking:** each spot starts with 3 "neutral" reviews of 3/5, so one 5-star review can't beat a spot with 40 great reviews.
-- **Spot pages:** score bars for each question, with a funny verdict for the average.
-- **Profiles:** shows a critic's reviews, total SAR spent, thobe drips and **badges** (🌯 First Bite, 🗺️ Shawarma Explorer, 👑 Shawarma Sheikh, 🧄 Garlic Royalty, 🧺 Laundry's Best Customer, 🏃 Back in Line, 🚫 Brutally Honest).
-- **Export / Import:** reviews are saved in your browser. Export them to a file and send it to a friend. When they import it, everyone's reviews merge.
+- **Profiles:** reviews, SAR spent, thobe drips and badges (🌯 First Bite, 🗺️ Shawarma Explorer, 👑 Shawarma Sheikh, 🧄 Garlic Royalty, 🧺 Laundry's Best Customer, 🏃 Back in Line, 🚫 Brutally Honest, 🔥 Hot Takes, 🗣️ Yapper).
+
+## How it works
+`index.html` is the whole app, hosted on GitHub Pages. The data lives in a free [Supabase](https://supabase.com) database. `supabase/schema.sql` creates the tables and the security rules: anyone can read, but you can only edit or delete your own reviews, comments and reactions. The publishable key in `index.html` is meant to be public.
 
 ## Editing
 All the questions and their funny labels are in `QUESTIONS` near the top of the script in `index.html`.
