@@ -165,6 +165,38 @@ legend{font-weight:600;margin-bottom:8px}
 .cmt-form input{padding:7px 12px}
 .cmt-form button{padding:7px 14px;font-size:.9rem;white-space:nowrap}
 
+/* review posts (Instagram-style) */
+.post{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 10px;margin-bottom:14px}
+.post-head{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.who{flex:1;min-width:0;line-height:1.35}
+.un{color:var(--ink);font-weight:700}
+.un:hover{text-decoration:none;color:var(--accent)}
+.where{display:block;color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{color:var(--muted);font-size:.8rem}
+.post-score{text-align:center;line-height:1.1}
+.post-score b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.post-score span{font-size:.78rem;font-weight:600}
+.hi{--c:var(--good)} .mid{--c:var(--accent)} .lo{--c:var(--bad)}
+.post-score b,.post-score span{color:var(--c)}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 10px}
+.tile{background:var(--surface-2);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--c)}
+.tile .tl{font-size:.75rem;color:var(--muted)}
+.tile b{font-size:1.35rem;line-height:1.1;color:var(--c);font-variant-numeric:tabular-nums}
+.tile .tw{font-size:.72rem;line-height:1.3;color:var(--ink);opacity:.85}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.82rem}
+.chip.pos{border-color:color-mix(in srgb,var(--good) 45%,transparent);color:var(--good)}
+.chip.neg{border-color:color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}
+.caption{margin:10px 0 0;font-size:.95rem}
+.post .react{margin-top:10px}
+.comments{margin-top:8px}
+.comments .cmt{margin:3px 0}
+.post .cmt-form{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.post .cmt-form input{border:0;background:none;padding:6px 0}
+.post-btn{color:var(--accent)!important;font-weight:700}
+@media (max-width:600px){.tiles{gap:4px}.tile{padding:7px 2px}.tile .tw{font-size:.66rem}}
+
 /* profile */
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .badge{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:3px 12px;font-size:.85rem}
@@ -212,19 +244,19 @@ const verdict = v => v == null ? "" : VERDICTS.find(([min]) => v >= min)[1][lang
 // Review questions (Arabic + English)
 // ---------------------------------------------------------------------------
 const QUESTIONS = [
-  {key:"thoum",
+  {key:"thoum", short:{ar:"ثوم", en:"Thoum"},
    ar:{q:"الثوم وش وضعه؟", labels:["وين الثوم؟","خفيف ما يبان","مضبوط","ثقيل ويعدّل المزاج","ما قدرت أسولف مع أحد"]},
    en:{q:"Thoum", labels:["Flavorless","Thin, not enough","Decent","Thick and clean","Best thoum I've had"]}},
-  {key:"meat",
+  {key:"meat", short:{ar:"دجاج", en:"Chicken"},
    ar:{q:"الدجاج؟", labels:["خياس","ناشف","يمشي","يا زينه","أسطوري"]},
    en:{q:"Chicken", labels:["Dry and cold","Dry","Decent","Juicy, nicely charred","Perfect seasoning and char"]}},
-  {key:"bread",
+  {key:"bread", short:{ar:"خبز", en:"Bread"},
    ar:{q:"الخبز واللف", labels:["تفكك بيدي","تشرّب وانفتح","ماسك","محمّص ومشدود","لف تاريخي"]},
    en:{q:"Bread & wrap", labels:["Fell apart","Soggy, came open","Held together","Toasted and tight","Perfect wrap"]}},
-  {key:"feeling",
+  {key:"feeling", short:{ar:"الشعور", en:"Feeling"},
    ar:{q:"وش شعورك بعدها؟", labels:["ندمت","عادي","انبسطت","كيف ثاني","للحين أفكر فيها"]},
    en:{q:"How you felt after", labels:["Regretted it","Meh","Satisfied","Really happy","Still thinking about it"]}},
-  {key:"value",
+  {key:"value", short:{ar:"السعر", en:"Value"},
    ar:{q:"يسوى فلوسه؟", labels:["سرقة","غالي شوي","يستاهل","سعره حلو","ببلاش"]},
    en:{q:"Worth the price?", labels:["Overpriced","A bit pricey","Fair","Good deal","Cheap for the quality"]}},
 ];
@@ -522,31 +554,54 @@ function viewAdd(){
   </div>`;
 }
 
+function avatar(u){
+  const name = u?.username || "?";
+  let h = 0; for (const c of name) h = (h*31 + c.charCodeAt(0)) % 360;
+  return `<span class="av" style="background:hsl(${h} 55% 42%)">${esc(name[0].toUpperCase())}</span>`;
+}
+const tone = v => v >= 4 ? "hi" : v >= 3 ? "mid" : "lo";
+
 function reviewCard(r, showSpot){
   const u = prof(r.user_id), s = db.spots.find(x=>x.id===r.spot_id), my = session?.user.id;
-  const head = showSpot
-    ? `<a href="#/spot/${s.id}"><b>${esc(s.name)}</b></a> <small class="muted">${place(s.area,s.city)}</small>`
-    : `<b>${userLink(u)}</b>`;
+  const sc = overall(r);
   const rx = db.reactions.filter(x=>x.review_id===r.id);
   const cm = db.comments.filter(c=>c.review_id===r.id).sort((a,b)=>a.created_at.localeCompare(b.created_at));
-  return `<article class="review">
-    <header>${head}<span class="muted small">${ago(r.updated_at)}</span><span class="sc">${fmt(overall(r))}</span></header>
-    <ul class="mini">
-      ${QUESTIONS.map(q=>`<li><span class="muted">${ql(q).q}:</span> <b>${r[q.key]}</b> · ${esc(ql(q).labels[r[q.key]-1])}</li>`).join("")}
-      <li><span class="muted">${t("colPrice")}:</span> <b>${money(r.price==null?null:Number(r.price))}</b></li>
-      <li><span class="muted">${t("comeAgain")}</span> ${ca(r.come_again)}</li>
-      ${r.drip ? `<li class="muted">${t("drip")}</li>` : ""}
-    </ul>
-    ${r.comment ? `<p class="comment">${esc(r.comment)}</p>` : ""}
+  const uname = u ? `<a href="#/user/${encodeURIComponent(u.username)}" class="un"><bdi>${esc(u.username)}</bdi></a>` : "";
+  return `<article class="post">
+    <header class="post-head">
+      ${avatar(u)}
+      <div class="who">
+        <div>${uname} <span class="x">· ${ago(r.updated_at)}</span></div>
+        ${showSpot ? `<a href="#/spot/${s.id}" class="where">${esc(s.name)}${s.area?` · ${esc(s.area)}`:""}</a>` : ""}
+      </div>
+      <div class="post-score ${tone(sc)}"><b>${fmt(sc)}</b><span>${verdict(sc)}</span></div>
+    </header>
+
+    <div class="tiles">${QUESTIONS.map(q=>`
+      <div class="tile ${tone(r[q.key])}">
+        <span class="tl">${q.short[lang]}</span>
+        <b>${r[q.key]}</b>
+        <span class="tw">${esc(ql(q).labels[r[q.key]-1])}</span>
+      </div>`).join("")}
+    </div>
+
+    <div class="chips">
+      ${r.price!=null ? `<span class="chip">${money(Number(r.price))}</span>` : ""}
+      <span class="chip ${r.come_again==="no"?"neg":r.come_again==="maybe"?"":"pos"}">${ca(r.come_again)}</span>
+      ${r.drip ? `<span class="chip">${t("drip")}</span>` : ""}
+    </div>
+
+    ${r.comment ? `<p class="caption">${uname} ${esc(r.comment)}</p>` : ""}
+
     <div class="react">${REACTIONS.map(e => { const c = rx.filter(x=>x.emoji===e); const on = c.some(x=>x.user_id===my);
       return `<button class="${on?"on":""}" ${session?`onclick="react(${r.id},'${e}',${on})"`:"disabled"} title="${esc(c.map(x=>"@"+(prof(x.user_id)?.username||"")).join(", "))}">${e}${c.length?`<span>${c.length}</span>`:""}</button>`; }).join("")}</div>
-    ${(cm.length || session) ? `<div class="thread">
-      ${cm.map(c=>`<p class="cmt">${userLink(prof(c.user_id))} ${esc(c.body)}
-        <span class="x">${ago(c.created_at)}</span>${c.user_id===my?` <button class="link x" onclick="delComment(${c.id})">${t("del")}</button>`:""}</p>`).join("")}
-      ${session ? `<form class="cmt-form" onsubmit="event.preventDefault();addComment(${r.id},this)">
+
+    ${cm.length ? `<div class="comments">${cm.map(c=>`<p class="cmt">
+        <a href="#/user/${encodeURIComponent(prof(c.user_id)?.username||"")}" class="un"><bdi>${esc(prof(c.user_id)?.username)}</bdi></a> ${esc(c.body)}
+        <span class="x">${ago(c.created_at)}</span>${c.user_id===my?` <button class="link x" onclick="delComment(${c.id})">${t("del")}</button>`:""}</p>`).join("")}</div>` : ""}
+    ${session ? `<form class="cmt-form" onsubmit="event.preventDefault();addComment(${r.id},this)">
         <input name="body" data-r="${r.id}" maxlength="300" placeholder="${cm.length?t("reply"):t("firstReply")}" required>
-        <button class="btn quiet">${t("send")}</button></form>` : ""}
-    </div>` : ""}
+        <button class="link post-btn">${t("send")}</button></form>` : ""}
   </article>`;
 }
 
